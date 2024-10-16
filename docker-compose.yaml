@@ -1,0 +1,8 @@
+services:
+  geminiapi:
+    build:
+      context: ./backend
+    ports:
+      - "3200:3200"
+    volumes:
+      - ./backend/src:/app/src
