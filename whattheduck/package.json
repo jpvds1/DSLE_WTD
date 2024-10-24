@@ -18,8 +18,8 @@
         "title": "Hello World"
       },
       {
-        "command": "whattheduck.renameVariable",
-        "title": "Rename Variable"
+        "command": "whattheduck.renameAllVariables",
+        "title": "Rename All Variables"
       }
     ],
     "viewsContainers": {
@@ -36,7 +36,7 @@
         {
           "type": "webview",
           "id": "whattheduck.webview",
-          "name": "WhatTheDuck Options"
+          "name": "Refactor Options"
         }
       ]
     }
