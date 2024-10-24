@@ -15,8 +15,8 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
 
         // Listen for messages from the webview
         webviewView.webview.onDidReceiveMessage((message) => {
-            if (message.command === 'renameVariable') {
-                vscode.commands.executeCommand('whattheduck.renameVariable');
+            if (message.command === 'renameAllVariables') {
+                vscode.commands.executeCommand('whattheduck.renameAllVariables');
             }
         });
     }
@@ -28,32 +28,48 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
             <head>
                 <style>
                     body {
-                        text-align: center;
+                        margin: 0;
+                        padding: 0;
+                        font-family: var(--vscode-font-family);
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        height: 100%;
+                        background-color: var(--vscode-sideBar-background);
+                    }
+                    .button-container {
+                        width: 100%;
+                        display: flex;
+                        justify-content: center;
+                        padding: 10px;
                     }
                     button {
-                        background-color: #1a1a6d;
-                        border: none;
-                        color: white;
-                        padding: 5px 10px;
-                        text-align: center;
-                        font-size: 14px;
+                        background-color: var(--vscode-button-background);
+                        color: var(--vscode-button-foreground);
+                        border: 1px solid var(--vscode-button-border);
+                        border-radius: 3px;
+                        padding: 8px 0px;
                         cursor: pointer;
-                        border-radius: 5px;
-                        align-self: center;
+                        font-size: var(--vscode-font-size);
                         width: 100%;
-                        margin-top: 10px;
+                        max-width: 300px;
+                        margin: 0 20px;
                     }
                     button:hover {
-                        background-color: #050544;
+                        background-color: var(--vscode-button-hoverBackground);
+                    }
+                    button:focus {
+                        outline: 1px solid var(--vscode-focusBorder);
+                        outline-offset: 2px;
                     }
                 </style>
             </head>
             <body>
-                <button id="renameButton">Rename Variable</button>
+                <button id="renameButton">Rename All Variables</button>
                 <script>
                     const vscode = acquireVsCodeApi();
                     document.getElementById('renameButton').addEventListener('click', () => {
-                        vscode.postMessage({ command: 'renameVariable' });
+                        vscode.postMessage({ command: 'renameAllVariables' });
                     });
                 </script>
             </body>
