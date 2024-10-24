@@ -1,6 +1,10 @@
 // The module 'vscode' contains the VS Code extensibility API
 // Import the module and reference it with the alias vscode in your code below
+import { json } from 'stream/consumers';
 import * as vscode from 'vscode';
+import { renameVariable } from './refactor/renameVariable';
+import { TreeItem } from 'vscode';
+import { MyWebviewViewProvider } from './components/myWebviewViewProvider';
 
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
@@ -20,6 +24,17 @@ export function activate(context: vscode.ExtensionContext) {
 	});
 
 	context.subscriptions.push(disposable);
+
+	// Register the renameVariable command
+	const renameVariableCommand = vscode.commands.registerCommand('whattheduck.renameVariable', renameVariable);
+	context.subscriptions.push(renameVariableCommand);
+
+	// Register the webview provider
+    const webviewProvider = new MyWebviewViewProvider(context.extensionUri);
+    context.subscriptions.push(
+        vscode.window.registerWebviewViewProvider(MyWebviewViewProvider.viewType, webviewProvider)
+    );	
+
 }
 
 // This method is called when your extension is deactivated
