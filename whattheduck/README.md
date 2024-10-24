@@ -1,71 +1,91 @@
-# whattheduck README
+**WhatTheDuck** is an AI-powered assistant designed to boost your refactoring experience in VSCode. Not only is it a powerful tool, but it also takes the form of a Rubber Duck: the iconic problem-solving companion every developer needs.
 
-This is the README for your extension "whattheduck". After writing up a brief description, we recommend including the following sections.
+<div align="center">
+	<img src="https://github.com/user-attachments/assets/f7d3ab3b-9fa4-46d6-a6a3-b1695d04d1e7">
+</div>
 
-## Features
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+## Architecture and design
 
-For example if there is an image subfolder under your extension project workspace:
+![DS Architecutre drawio](https://github.com/user-attachments/assets/f6ed7de7-ab5a-40b5-8ea3-9423aebe935d)
 
-\!\[feature X\]\(images/feature-x.png\)
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+## Technologies
 
-## Requirements
+Since the client did not impose any specific restrictions on any of the technologies we could use, we were free to choose whichever we wanted.
 
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
+For implementing the backend, we chose [ExpressJS](https://expressjs.com/), which is a server framework built on the [NodeJS](https://nodejs.org/en) runtime in order to develop the backend API. By choosing ExpressJS, it means that there is a vast ecosystem of libraries available which will allow us to fearlessly extend the functionalities of the backend of our system. In addition, ExpressJS is an excellent choice for building robust and fast APIs, which aligns with our project’s goals. 
 
-## Extension Settings
+We could have chosen another language for our backend other than javascript citing performance issues. However, even though javascript is a garbage collected interpreted language, the main bottlenecks of our system are I/O operations so the performance difference between a compiled and interpreted language would not be that noticeable.
 
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
+For the visual studio code extension, since VSCode is an electron app, making it a website inside a desktop app, it is easier to program an extension to it using either typescript, which we chose because of features it has than javascript does not such as a more complex type system that can help us make less mistakes during development.
 
-For example:
+In addition, the client required that the AI model be free. We then compared both locally hosted and remotely hosted options, arriving at the conclusion that hosting the model ourselves would be too resource intensive for the available resources that we are going to have available to us. So we looked for an AI model that had a good free plan which lead us to find Gemini to be the best solution. It allows for up to 15 requests per minute and 1500 per day, and has a well documented API.
 
-This extension contributes the following settings:
+Another technology we are going to be using is [Docker](https://www.docker.com/) in order to ensure consistency in package versions as well as replication between the computers of the people developing these projects. Also, by containerizing early on we make our product more easy to deploy in the cloud or in our own infraestructure.
 
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
+*Explain the prototype or base implementation that you have implemented in Sprint 0, and how that has informed the rest of the development.*
 
-## Known Issues
+##  Development guide
 
-Calling out known issues can help limit users opening duplicate issues against your extension.
+In order to further develop our system, there are some aspects one should take into consideration.
 
-## Release Notes
+### Prerequisites
 
-Users appreciate release notes as you update your extension.
+- [Docker](https://www.docker.com): it is important to install it, for the purpose of running the backend.
 
-### 1.0.0
+- [TypeScript](https://www.typescriptlang.org): our project uses TypeScript to prevent certain errors. It can be installed globally by running:
 
-Initial release of ...
+    ```bash
+    npm install -g typescript
+    ```
 
-### 1.0.1
+- [VSCode Extension Host](https://code.visualstudio.com/api/advanced-topics/extension-host) and [VSCode API](https://code.visualstudio.com/api/references/vscode-api): for the development of the plugin.
 
-Fixed issue #.
+- API key: Run the following command:
 
-### 1.1.0
+    ```bash
+    cp .env.example .env
+    ```
+    And add the API key to the `.env` file.
 
-Added features X, Y, and Z.
 
----
+### Running
 
-## Following extension guidelines
+After installing Docker, to run the backend, navigate to the project root directory and run the following command:
 
-Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
+```bash
+docker compose up
+```
 
-* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
+This will set up and launch the backend in a containerised environment.
 
-## Working with Markdown
+Once Docker is running, you can simulate the current state of development by opening Visual Studio Code and choosing the option "Start Debugging" from the menu (or simply press F5). This will allow you to debug the application directly and see how the system behaves.
 
-You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
 
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
+### Coding Conventions
 
-## For more information
+We follow some standard coding conventions:
 
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
+- camelCase for variables and methods
+- PascalCase for classes
+- Consistent identation (4 spaces)
 
-**Enjoy!**
+## How to use
+
+As our system is still under development, there is currently no way of taking advantage of it.
+
+However, our plugin will be available to everyone under the Extensions tab of VSCode.
+
+Following the installation, you will need to open the file containing the code you wish to refactor. After selecting that portion of code, you can choose one of the refactoring options available and let WhatTheDuck do its magic ✨
+
+## Contributions
+
+This project is being equally developed by:
+
+ * [Team 1](https://github.com/orgs/FEUP-MEIC-DS-2024-25/teams/1meic08t1)
+   * [João Fernandes](https://github.com/joaonevesf)
+   * [Pedro Madureira](https://github.com/pramadureira) (PO)
+   * [Sofia Pinto](https://github.com/SofiaViP) (SM)
+   * [Tomás Gaspar](https://github.com/Tomas-Gaspar)
+   * [Tomás Palma](https://github.com/tomaspalma)

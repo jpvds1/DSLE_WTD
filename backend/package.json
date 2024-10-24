@@ -1,6 +1,7 @@
 {
   "name": "backend",
   "version": "0.0.0",
+  "publisher": "WhatTheDuck",
   "private": true,
   "scripts": {
     "start": "nodemon ./src/index.js"

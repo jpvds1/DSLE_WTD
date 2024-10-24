@@ -32,7 +32,11 @@ export async function renameAllVariables() {
         return;
     }
 
-    const newText = result.response;
+    let newText = result.response;
+    
+    if (newText.substr(0, 3) === '```') {
+        newText = newText.split('\n').slice(1, -1).join('\n');
+    }
 
     await editor.edit((editBuilder) => {
         const fullRange = new vscode.Range(
