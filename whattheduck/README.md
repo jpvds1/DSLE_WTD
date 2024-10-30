@@ -1,71 +1,35 @@
-# whattheduck README
+# WhatTheDuck README
 
-This is the README for your extension "whattheduck". After writing up a brief description, we recommend including the following sections.
+**WhatTheDuck** is an AI-powered assistant designed to boost your refactoring experience in VSCode. Not only is it a powerful tool, but it also takes the form of a Rubber Duck: the iconic problem-solving companion every developer needs.
 
 ## Features
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+### Rename Variables
 
-For example if there is an image subfolder under your extension project workspace:
+**WhatTheDuck** is capable of renaming all variables in a selected file to more meaningful ones, using AI, as depicted below:
 
-\!\[feature X\]\(images/feature-x.png\)
-
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
-
-## Requirements
-
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
-
-## Extension Settings
-
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
-
-For example:
-
-This extension contributes the following settings:
-
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
-
-## Known Issues
-
-Calling out known issues can help limit users opening duplicate issues against your extension.
+![Rename Variable Example](https://github.com/user-attachments/assets/dbffe0c5-ef3a-4bff-b0c2-18e380644282)
 
 ## Release Notes
 
-Users appreciate release notes as you update your extension.
+### 0.0.1
 
-### 1.0.0
+- Initial release of WhatTheDuck
+- RenameVariables refactoring is implemented
 
-Initial release of ...
+### 0.0.2
 
-### 1.0.1
+- Fixed issue with extension logo
 
-Fixed issue #.
+### 0.0.3 and 0.0.4
+- Fixed README
 
-### 1.1.0
+## Contributions
 
-Added features X, Y, and Z.
+This project is being equally developed by:
 
----
-
-## Following extension guidelines
-
-Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
-
-* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
-
-## Working with Markdown
-
-You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
-
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
-
-## For more information
-
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
-
-**Enjoy!**
+* [João Fernandes](https://github.com/joaonevesf)
+* [Pedro Madureira](https://github.com/pramadureira) (PO)
+* [Sofia Pinto](https://github.com/SofiaViP) (SM)
+* [Tomás Gaspar](https://github.com/Tomas-Gaspar)
+* [Tomás Palma](https://github.com/tomaspalma)
