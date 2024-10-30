@@ -7,7 +7,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/FEUP-MEIC-DS-2024-25/T08_G01"},
-  "version": "0.0.2",
+  "version": "0.0.4",
   "engines": {
     "vscode": "^1.94.0"
   },

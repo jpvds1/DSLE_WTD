@@ -1,91 +1,35 @@
+# WhatTheDuck README
+
 **WhatTheDuck** is an AI-powered assistant designed to boost your refactoring experience in VSCode. Not only is it a powerful tool, but it also takes the form of a Rubber Duck: the iconic problem-solving companion every developer needs.
 
-<div align="center">
-	<img src="https://github.com/user-attachments/assets/f7d3ab3b-9fa4-46d6-a6a3-b1695d04d1e7">
-</div>
+## Features
 
+### Rename Variables
 
-## Architecture and design
+**WhatTheDuck** is capable of renaming all variables in a selected file to more meaningful ones, using AI, as depicted below:
 
-![DS Architecutre drawio](https://github.com/user-attachments/assets/f6ed7de7-ab5a-40b5-8ea3-9423aebe935d)
+![Rename Variable Example](https://github.com/user-attachments/assets/dbffe0c5-ef3a-4bff-b0c2-18e380644282)
 
+## Release Notes
 
-## Technologies
+### 0.0.1
 
-Since the client did not impose any specific restrictions on any of the technologies we could use, we were free to choose whichever we wanted.
+- Initial release of WhatTheDuck
+- RenameVariables refactoring is implemented
 
-For implementing the backend, we chose [ExpressJS](https://expressjs.com/), which is a server framework built on the [NodeJS](https://nodejs.org/en) runtime in order to develop the backend API. By choosing ExpressJS, it means that there is a vast ecosystem of libraries available which will allow us to fearlessly extend the functionalities of the backend of our system. In addition, ExpressJS is an excellent choice for building robust and fast APIs, which aligns with our project’s goals. 
+### 0.0.2
 
-We could have chosen another language for our backend other than javascript citing performance issues. However, even though javascript is a garbage collected interpreted language, the main bottlenecks of our system are I/O operations so the performance difference between a compiled and interpreted language would not be that noticeable.
+- Fixed issue with extension logo
 
-For the visual studio code extension, since VSCode is an electron app, making it a website inside a desktop app, it is easier to program an extension to it using either typescript, which we chose because of features it has than javascript does not such as a more complex type system that can help us make less mistakes during development.
-
-In addition, the client required that the AI model be free. We then compared both locally hosted and remotely hosted options, arriving at the conclusion that hosting the model ourselves would be too resource intensive for the available resources that we are going to have available to us. So we looked for an AI model that had a good free plan which lead us to find Gemini to be the best solution. It allows for up to 15 requests per minute and 1500 per day, and has a well documented API.
-
-Another technology we are going to be using is [Docker](https://www.docker.com/) in order to ensure consistency in package versions as well as replication between the computers of the people developing these projects. Also, by containerizing early on we make our product more easy to deploy in the cloud or in our own infraestructure.
-
-*Explain the prototype or base implementation that you have implemented in Sprint 0, and how that has informed the rest of the development.*
-
-##  Development guide
-
-In order to further develop our system, there are some aspects one should take into consideration.
-
-### Prerequisites
-
-- [Docker](https://www.docker.com): it is important to install it, for the purpose of running the backend.
-
-- [TypeScript](https://www.typescriptlang.org): our project uses TypeScript to prevent certain errors. It can be installed globally by running:
-
-    ```bash
-    npm install -g typescript
-    ```
-
-- [VSCode Extension Host](https://code.visualstudio.com/api/advanced-topics/extension-host) and [VSCode API](https://code.visualstudio.com/api/references/vscode-api): for the development of the plugin.
-
-- API key: Run the following command:
-
-    ```bash
-    cp .env.example .env
-    ```
-    And add the API key to the `.env` file.
-
-
-### Running
-
-After installing Docker, to run the backend, navigate to the project root directory and run the following command:
-
-```bash
-docker compose up
-```
-
-This will set up and launch the backend in a containerised environment.
-
-Once Docker is running, you can simulate the current state of development by opening Visual Studio Code and choosing the option "Start Debugging" from the menu (or simply press F5). This will allow you to debug the application directly and see how the system behaves.
-
-
-### Coding Conventions
-
-We follow some standard coding conventions:
-
-- camelCase for variables and methods
-- PascalCase for classes
-- Consistent identation (4 spaces)
-
-## How to use
-
-As our system is still under development, there is currently no way of taking advantage of it.
-
-However, our plugin will be available to everyone under the Extensions tab of VSCode.
-
-Following the installation, you will need to open the file containing the code you wish to refactor. After selecting that portion of code, you can choose one of the refactoring options available and let WhatTheDuck do its magic ✨
+### 0.0.3 and 0.0.4
+- Fixed README
 
 ## Contributions
 
 This project is being equally developed by:
 
- * [Team 1](https://github.com/orgs/FEUP-MEIC-DS-2024-25/teams/1meic08t1)
-   * [João Fernandes](https://github.com/joaonevesf)
-   * [Pedro Madureira](https://github.com/pramadureira) (PO)
-   * [Sofia Pinto](https://github.com/SofiaViP) (SM)
-   * [Tomás Gaspar](https://github.com/Tomas-Gaspar)
-   * [Tomás Palma](https://github.com/tomaspalma)
+* [João Fernandes](https://github.com/joaonevesf)
+* [Pedro Madureira](https://github.com/pramadureira) (PO)
+* [Sofia Pinto](https://github.com/SofiaViP) (SM)
+* [Tomás Gaspar](https://github.com/Tomas-Gaspar)
+* [Tomás Palma](https://github.com/tomaspalma)
