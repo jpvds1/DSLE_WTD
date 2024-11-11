@@ -16,7 +16,8 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
         // Listen for messages from the webview
         webviewView.webview.onDidReceiveMessage((message) => {
             if (message.command === 'renameAllVariables') {
-                vscode.commands.executeCommand('whattheduck.renameAllVariables');
+                // Call renameAllVariables and pass the filters from the webview
+                vscode.commands.executeCommand('whattheduck.renameAllVariables', message.filters);
             }
         });
     }
@@ -37,39 +38,46 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
                         height: 100%;
                         background-color: var(--vscode-sideBar-background);
                     }
-                    .button-container {
+                    .select-container {
                         width: 100%;
                         display: flex;
                         justify-content: center;
                         padding: 10px;
                     }
-                    button {
+                    select {
                         background-color: var(--vscode-button-background);
                         color: var(--vscode-button-foreground);
                         border: 1px solid var(--vscode-button-border);
                         border-radius: 3px;
-                        padding: 8px 0px;
-                        cursor: pointer;
+                        padding: 8px;
                         font-size: var(--vscode-font-size);
                         width: 100%;
                         max-width: 300px;
                         margin: 0 20px;
                     }
-                    button:hover {
-                        background-color: var(--vscode-button-hoverBackground);
-                    }
-                    button:focus {
+                    select:focus {
                         outline: 1px solid var(--vscode-focusBorder);
                         outline-offset: 2px;
                     }
                 </style>
             </head>
             <body>
-                <button id="renameButton">Rename All Variables</button>
+                <div class="select-container">
+                    <select id="filterSelect" multiple>
+                        <option value="renameVariables">Rename Variables</option>
+                        <option value="formatCode">Format Code</option>
+                        <option value="minify">Minify Code</option>
+                    </select>
+                </div>
                 <script>
                     const vscode = acquireVsCodeApi();
-                    document.getElementById('renameButton').addEventListener('click', () => {
-                        vscode.postMessage({ command: 'renameAllVariables' });
+
+                    document.getElementById('filterSelect').addEventListener('change', () => {
+                        const selectedOptions = Array.from(document.getElementById('filterSelect').selectedOptions);
+                        const filters = selectedOptions.map(option => option.value);
+                        
+                        // Send the selected filters to the VS Code extension
+                        vscode.postMessage({ command: 'renameAllVariables', filters });
                     });
                 </script>
             </body>

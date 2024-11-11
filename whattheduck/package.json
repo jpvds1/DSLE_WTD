@@ -23,8 +23,8 @@
         "title": "Hello World"
       },
       {
-        "command": "whattheduck.renameAllVariables",
-        "title": "Rename All Variables"
+        "command": "whattheduck.refactor",
+        "title": "Refactor Code"
       }
     ],
     "viewsContainers": {
