@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import prompt from './routes/prompt.js';
-import express from 'express';
 import refactor from './routes/refactor.js';
+import express from 'express';
 
 export function setupRoutes() {
   const router = Router();

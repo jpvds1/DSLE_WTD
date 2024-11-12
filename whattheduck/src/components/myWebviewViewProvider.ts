@@ -15,9 +15,9 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
 
         // Listen for messages from the webview
         webviewView.webview.onDidReceiveMessage((message) => {
-            if (message.command === 'renameAllVariables') {
+            if (message.command === 'refactor') {
                 // Call renameAllVariables and pass the filters from the webview
-                vscode.commands.executeCommand('whattheduck.renameAllVariables', message.filters);
+                vscode.commands.executeCommand('whattheduck.refactor', message.filters);
             }
         });
     }
@@ -28,59 +28,125 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
             <html lang="en">
             <head>
                 <style>
-                    body {
-                        margin: 0;
-                        padding: 0;
-                        font-family: var(--vscode-font-family);
-                        display: flex;
-                        justify-content: center;
-                        align-items: center;
+                    /* Root styling */
+                    html, body {
                         height: 100%;
-                        background-color: var(--vscode-sideBar-background);
-                    }
-                    .select-container {
                         width: 100%;
+                        padding: 0;
+                        margin: 0;
+                        font-family: var(--vscode-font-family);
+                        color: var(--vscode-foreground);
+                        background-color: var(--vscode-sideBar-background);
                         display: flex;
-                        justify-content: center;
+                        flex-direction: column;
+                        align-items: center;
+                    }
+    
+                    /* Main container */
+                    .container {
+                        width: 90%;
+                        max-width: 300px;
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
                         padding: 10px;
                     }
-                    select {
+    
+                    /* Checkbox container styling */
+                    .checkbox-container {
+                        width: 100%;
+                        display: flex;
+                        flex-direction: column;
+                        margin-bottom: 15px;
+                        gap: 10px;
+                    }
+    
+                    /* Checkbox styling */
+                    input[type="checkbox"] {
+                        display: none;
+                    }
+    
+                    /* Label styling */
+                    .checkbox-label {
+                        display: flex;
+                        align-items: center;
+                        padding: 6px 10px;
+                        width: 100%;
+                        font-size: 13px;
+                        background-color: var(--vscode-editor-background);
+                        border: 1px solid var(--vscode-sideBar-border);
+                        border-radius: 2px;
+                        cursor: pointer;
+                        transition: background-color 0.2s, border-color 0.2s;
+                        box-sizing: border-box;
+                    }
+    
+                    /* Style for the selected state */
+                    input[type="checkbox"]:checked + .checkbox-label {
+                        background-color: rgba(0, 0, 0, 0.1);
+                        background-blend-mode: multiply;
+                        border-color: var(--vscode-button-background);
+                    }
+    
+                    /* Hover effect */
+                    .checkbox-label:hover {
+                        border-color: var(--vscode-editorHoverHighlight-background);
+                    }
+    
+                    /* Button styling */
+                    .button-container {
+                        width: 100%;
+                        display: flex;
+                        justify-content: center;
+                    }
+    
+                    button {
+                        width: 100%;
+                        padding: 10px 0;
+                        font-size: 13px;
                         background-color: var(--vscode-button-background);
                         color: var(--vscode-button-foreground);
-                        border: 1px solid var(--vscode-button-border);
+                        border: none;
                         border-radius: 3px;
-                        padding: 8px;
-                        font-size: var(--vscode-font-size);
-                        width: 100%;
-                        max-width: 300px;
-                        margin: 0 20px;
+                        cursor: pointer;
+                        transition: background-color 0.3s;
                     }
-                    select:focus {
-                        outline: 1px solid var(--vscode-focusBorder);
-                        outline-offset: 2px;
+    
+                    button:hover {
+                        background-color: var(--vscode-button-hoverBackground);
                     }
                 </style>
             </head>
             <body>
-                <div class="select-container">
-                    <select id="filterSelect" multiple>
-                        <option value="renameVariables">Rename Variables</option>
-                        <option value="formatCode">Format Code</option>
-                        <option value="minify">Minify Code</option>
-                    </select>
+                <div class="container">
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="renameVariables" />
+                        <label for="renameVariables" class="checkbox-label">
+                            Rename Variables
+                        </label>
+                        <input type="checkbox" id="removeComments" />
+                        <label for="removeComments" class="checkbox-label">
+                            Remove Comments
+                        </label>
+                    </div>
+                    <div class="button-container">
+                        <button id="refactorButton">Refactor</button>
+                    </div>
                 </div>
+    
                 <script>
                     const vscode = acquireVsCodeApi();
-
-                    document.getElementById('filterSelect').addEventListener('change', () => {
-                        const selectedOptions = Array.from(document.getElementById('filterSelect').selectedOptions);
-                        const filters = selectedOptions.map(option => option.value);
+    
+                    document.getElementById('refactorButton').addEventListener('click', () => {
+                        // Get all checked filters
+                        const filters = Array.from(document.querySelectorAll('input[type="checkbox"]:checked'))
+                            .map(checkbox => checkbox.value || checkbox.id);
                         
                         // Send the selected filters to the VS Code extension
-                        vscode.postMessage({ command: 'renameAllVariables', filters });
+                        vscode.postMessage({ command: 'refactor', filters });
                     });
                 </script>
             </body>
             </html>`;
-    }
+    }          
 }

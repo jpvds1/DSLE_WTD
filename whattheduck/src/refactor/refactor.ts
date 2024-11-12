@@ -1,6 +1,13 @@
 import * as vscode from 'vscode';
 
 export async function refactor(filters: string[]) {
+    console.log('Refactor command called with filters:', filters);
+
+    if (filters.length === 0) {
+        vscode.window.showErrorMessage('No filters selected.');
+        return;
+    }
+
     const editor = vscode.window.activeTextEditor;
 
     if (!editor) {
@@ -11,7 +18,7 @@ export async function refactor(filters: string[]) {
     const document = editor.document;
     const code = document.getText();
 
-    const response = await fetch('http://localhost:3200/api/refactor', {
+    const response = await fetch('http://localhost:3200/refactor', {
         method: 'POST',
         body: JSON.stringify({ code: code, filters : filters }),  // Send filters array
         headers: { 'Content-Type': 'application/json' },
