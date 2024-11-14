@@ -124,9 +124,9 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
                         <label for="renameVariables" class="checkbox-label">
                             Rename Variables
                         </label>
-                        <input type="checkbox" id="removeComments" />
-                        <label for="removeComments" class="checkbox-label">
-                            Remove Comments
+                        <input type="checkbox" id="renameMethods" />
+                        <label for="renameMethods" class="checkbox-label">
+                            Rename Methods
                         </label>
                     </div>
                     <div class="button-container">
@@ -140,7 +140,7 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
                     document.getElementById('refactorButton').addEventListener('click', () => {
                         // Get all checked filters
                         const filters = Array.from(document.querySelectorAll('input[type="checkbox"]:checked'))
-                            .map(checkbox => checkbox.value || checkbox.id);
+                            .map(checkbox => checkbox.id);
                         
                         // Send the selected filters to the VS Code extension
                         vscode.postMessage({ command: 'refactor', filters });
