@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
     public static readonly viewType = 'whattheduck.webview';
 
-    constructor(private readonly extensionUri: vscode.Uri) {}
+    constructor(private readonly extensionUri: vscode.Uri) { }
 
     resolveWebviewView(webviewView: vscode.WebviewView) {
         webviewView.webview.options = {
@@ -162,9 +162,9 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
                             Remove Assignments to Parameters
                         </label>
 
-                        <input type="checkbox" id="removeParameter" />
-                        <label for="removeParameter" class="checkbox-label">
-                            Remove Parameter
+                        <input type="checkbox" id="removeParameters" />
+                        <label for="removeParameters" class="checkbox-label">
+                            Remove Parameters
                         </label>
 
                         <input type="checkbox" id="replaceMagicNumbers" />

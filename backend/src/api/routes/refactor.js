@@ -31,8 +31,8 @@ export default (app) => {
         if (filters.includes('removeAssignmentsToParameters')) {
             prompt += `Remove assignments to parameters. Instead, create a new variable and assign it the value of the parameter.\n`;
         }
-        if (filters.includes('removeParameter')) {
-            prompt += `Remove parameters. Instead, create a new variable and assign it the value of the parameter.\n`;
+        if (filters.includes('removeParameters')) {
+            prompt += `Remove method parameters. Instead, create a new variable and assign it the value of the parameter.\n`;
         }
         if (filters.includes('replaceMagicNumbers')) {
             prompt += `Replace magic numbers with symbolic constants. Declare a constant variable and assign it the magic number.\n`;
