@@ -17,7 +17,7 @@ export async function refactor(filters: string[]) {
 
     const document = editor.document;
     const code = document.getText();
-    
+
     await vscode.window.withProgress(
         {
             location: vscode.ProgressLocation.Notification,
