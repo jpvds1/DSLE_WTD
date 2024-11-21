@@ -54,11 +54,23 @@ export async function refactor(filters: string[]) {
         'Refactor Preview'
     );
 
-    // await editor.edit((editBuilder) => {
-    //     const fullRange = new vscode.Range(
-    //         document.positionAt(0),
-    //         document.positionAt(code.length)
-    //     );
-    //     editBuilder.replace(fullRange, newText);
-    // });
+    const quickPick = vscode.window.showQuickPick(['Accept', 'Reject'], {
+        placeHolder: 'Do you want to accept the changes?',
+    });
+    quickPick.then(async (value) => {
+        vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+
+        if (value === 'Accept') {    
+            const document = await vscode.workspace.openTextDocument(editor.document.uri);
+            const edit = await vscode.window.showTextDocument(document, { preview: false });
+    
+            await edit.edit((editBuilder) => {
+                const fullRange = new vscode.Range(
+                    document.positionAt(0),
+                    document.positionAt(document.getText().length)
+                );
+                editBuilder.replace(fullRange, newText);
+            });
+        }
+    });
 }
