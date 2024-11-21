@@ -2,8 +2,6 @@ import * as vscode from 'vscode';
 import { MyProvider } from './provider';
 
 export async function refactor(filters: string[]) {
-    console.log('Refactor command called with filters:', filters);
-
     if (filters.length === 0) {
         vscode.window.showErrorMessage('No filters selected.');
         return;
@@ -38,14 +36,15 @@ export async function refactor(filters: string[]) {
 
     let newText = result.response;
 
-    if (newText.substr(0, 3) === '```') {
-        newText = newText.split('\n').slice(1, -1).join('\n');
-    }
+    newText = newText.split("```")[1];
+    newText = newText.split("\n").slice(1).join("\n");
 
     const provider = new MyProvider();
     vscode.workspace.registerTextDocumentContentProvider('refactor', provider);
 
-    const uri = vscode.Uri.parse('refactor://authority/refactor');
+    const language = editor.document.uri.path.split('.').pop();
+
+    const uri = vscode.Uri.parse(`refactor://authority/refactor.${language}`);
     provider.updateContent(uri, newText);
 
     await vscode.commands.executeCommand(
