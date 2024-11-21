@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { MyProvider } from './provider';
 
 export async function refactor(filters: string[]) {
     console.log('Refactor command called with filters:', filters);
@@ -25,7 +26,7 @@ export async function refactor(filters: string[]) {
     });
 
     if (!response.ok) {
-        throw new Error(`Backend returned error: ${response.statusText}`);
+        // throw new Error(`Backend returned error: ${response.statusText}`);
     }
 
     const result: any = await response.json();
@@ -41,11 +42,24 @@ export async function refactor(filters: string[]) {
         newText = newText.split('\n').slice(1, -1).join('\n');
     }
 
-    await editor.edit((editBuilder) => {
-        const fullRange = new vscode.Range(
-            document.positionAt(0),
-            document.positionAt(code.length)
-        );
-        editBuilder.replace(fullRange, newText);
-    });
+    const provider = new MyProvider();
+    vscode.workspace.registerTextDocumentContentProvider('refactor', provider);
+
+    const uri = vscode.Uri.parse('refactor://authority/refactor');
+    provider.updateContent(uri, newText);
+
+    await vscode.commands.executeCommand(
+        'vscode.diff',
+        editor.document.uri,
+        uri,
+        'Refactor Preview'
+    );
+
+    // await editor.edit((editBuilder) => {
+    //     const fullRange = new vscode.Range(
+    //         document.positionAt(0),
+    //         document.positionAt(code.length)
+    //     );
+    //     editBuilder.replace(fullRange, newText);
+    // });
 }

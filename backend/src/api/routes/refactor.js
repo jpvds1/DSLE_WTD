@@ -4,6 +4,7 @@ const model = new GeminiModel();
 
 export default (app) => {
   app.post('/refactor', async (req, res) => {
+    console.log('POST /refactor');
     const { code, filters } = req.body;
     let prompt = `In the following code, perform the following tasks. Ensure that the refactoring preserves functionality and adheres to standard naming conventions. Provide only the updated code, without any additional comments, explanations, or formatting.\n`;
   
