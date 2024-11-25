@@ -17,10 +17,18 @@ export async function refactor(filters: string[]) {
     const document = editor.document;
     const code = document.getText();
 
+    const progressMsgs = [
+        'Floating through a bath of refactorings... hold tight!',
+        "Loading... waddling as fast as we can!",
+        "Bubbling up your results... almost there!",
+        "Patience is floating! Just a few more bubbles...",
+    ]
+    const progressMsg = progressMsgs[Math.floor(Math.random() * progressMsgs.length)];
+
     await vscode.window.withProgress(
         {
             location: vscode.ProgressLocation.Notification,
-            title: "Fetching response...",
+            title: progressMsg,
             cancellable: false
         },
         async () => {
