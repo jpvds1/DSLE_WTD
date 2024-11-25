@@ -4,25 +4,38 @@
 
 ## Features
 
-### Rename Variables
+**WhatTheDuck** is capable of applying one or multiple refactorings at once to a particular Java file, namely:
 
-**WhatTheDuck** is capable of renaming all variables in a selected file to more meaningful ones, using AI, as depicted below:
+ - Rename Variables
+ - [Inline Temporary Variables](https://refactoring.guru/inline-temp)
+ - [Extract Variables](https://refactoring.guru/extract-variable)
+ - [Extract Methods](https://refactoring.guru/extract-method)
+ - [Rename Methods](https://refactoring.guru/rename-method)
+ - [Inline Methods](https://refactoring.guru/inline-method)
+ - [Replace Temp with Query](https://refactoring.guru/replace-temp-with-query)
+ - [Remove Assignments to Parameters](https://refactoring.guru/remove-assignments-to-parameters)
+ - [Remove Parameter](https://refactoring.guru/remove-parameter)
+ - [Replace Magic Number with Symbolic Constant](https://refactoring.guru/replace-magic-number-with-symbolic-constant)
+ - [Consolidate Duplicate Conditionals](https://refactoring.guru/consolidate-duplicate-conditional-fragments)
+ - [Remove Nested Conditionals](https://refactoring.guru/replace-nested-conditional-with-guard-clauses)
 
-![Rename Variable Example](https://github.com/user-attachments/assets/dbffe0c5-ef3a-4bff-b0c2-18e380644282)
+Moreover, it is possible to preview **WhatTheDuck**'s changes before applying them to your code! You can then accept or reject those changes. Below, we present a preview of **WhatTheDuck**'s capabilities so far:
+
+![Example](https://github.com/user-attachments/assets/7c727736-e86f-44ea-bd17-4b5bddab7dd7)
 
 ## Release Notes
 
-### 0.0.1
+### 0.0.1 - 0.04
 
 - Initial release of WhatTheDuck
 - RenameVariables refactoring is implemented
-
-### 0.0.2
-
 - Fixed issue with extension logo
-
-### 0.0.3 and 0.0.4
 - Fixed README
+
+### 1.0.0
+- Multiple refactoring options were added
+- It is possible to select one or multiple refactoring options to apply at once to your Java file
+- You can now preview the changes before accepting or rejecting them
 
 ## Contributions
 
