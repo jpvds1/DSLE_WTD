@@ -2,7 +2,7 @@
 // Import the module and reference it with the alias vscode in your code below
 import { json } from 'stream/consumers';
 import * as vscode from 'vscode';
-import { refactor } from './refactor/refactor';
+import { refactor, refactorSelected } from './refactor/refactor';
 import { TreeItem } from 'vscode';
 import { MyWebviewViewProvider } from './components/myWebviewViewProvider';
 
@@ -28,6 +28,10 @@ export function activate(context: vscode.ExtensionContext) {
 	// Register the renameAllVariables command
 	const refactorCommand = vscode.commands.registerCommand('whattheduck.refactor', refactor);
 	context.subscriptions.push(refactorCommand);
+
+	// Register the refactorSelected command
+	const refactorSelectedCommand = vscode.commands.registerCommand('whattheduck.refactorSelected', refactorSelected);
+	context.subscriptions.push(refactorSelectedCommand);
 
 	// Register the webview provider
     const webviewProvider = new MyWebviewViewProvider(context.extensionUri);

@@ -111,3 +111,7 @@ async function showQuickPick(editor: vscode.TextEditor, newText: string) {
         }
     });
 }
+
+export async function refactorSelected() {
+    vscode.window.showInformationMessage('Refactor Selected!');
+}
