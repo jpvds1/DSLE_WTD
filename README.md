@@ -1,4 +1,4 @@
-# T08_T0G1: WhatTheDuck
+# WhatTheDuck
 
 **WhatTheDuck** is an AI-powered assistant designed to boost your refactoring experience in VSCode. Not only is it a powerful tool, but it also takes the form of a Rubber Duck: the iconic problem-solving companion every developer needs.
 
@@ -85,7 +85,7 @@ However, keep in mind that there are some aspects which you may be asked to do:
 
 ## Contributions
 
-This project is being equally developed by:
+This project is being developed by:
 
  * [Team 1](https://github.com/orgs/FEUP-MEIC-DS-2024-25/teams/1meic08t1)
    * [João Fernandes](https://github.com/joaonevesf)
@@ -93,3 +93,18 @@ This project is being equally developed by:
    * [Sofia Pinto](https://github.com/SofiaViP) (SM)
    * [Tomás Gaspar](https://github.com/Tomas-Gaspar)
    * [Tomás Palma](https://github.com/tomaspalma)
+
+ * [Team 3](https://github.com/orgs/FEUP-MEIC-DS-2024-25/teams/1meic08t3)
+   * [Bernardo Pinto](https://github.com/bernardoup31)
+   * [Bruno Machado](https://github.com/brunomac3)
+   * [Diogo Viana](https://github.com/DSV8) (PO)
+   * [Gonçalo Martins](https://github.com/gcsam11)
+   * [João Silva](https://github.com/jpvds1)
+   * [Sofia Minnemann](https://github.com/Lauranea) (SM)
+
+ * [Team 4](https://github.com/orgs/FEUP-MEIC-DS-2024-25/teams/1meic08t4)
+   * [João Coelho](https://github.com/Jcoelho13) (PO)
+   * [João Mota](https://github.com/Joao-Mota)
+   * [Pedro Oliveira](https://github.com/PedroOliveira021)
+   * [Ricardo Vieira](https://github.com/sxneca44)
+   * [Vasco Oliveira](https://github.com/up202108881) (SM)
