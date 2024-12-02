@@ -1,9 +1,15 @@
 import * as vscode from 'vscode';
+import * as fs from 'fs';
+import * as path from 'path';
 
 export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
     public static readonly viewType = 'whattheduck.webview';
+    private readonly extensionUri: vscode.Uri;
 
-    constructor(private readonly extensionUri: vscode.Uri) { }
+    constructor(private readonly context: vscode.ExtensionContext) {
+        this.extensionUri = context.extensionUri;
+        console.log('Global Storage Path:', this.context.globalStorageUri.fsPath);
+    }
 
     resolveWebviewView(webviewView: vscode.WebviewView) {
         webviewView.webview.options = {
@@ -13,13 +19,37 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
         // Set the HTML content of the webview
         webviewView.webview.html = this.getWebviewContent();
 
+        // Load the saved configuration and send it to the webview
+        this.loadConfig(webviewView.webview);
+
         // Listen for messages from the webview
         webviewView.webview.onDidReceiveMessage((message) => {
-            if (message.command === 'refactor') {
-                // Call renameAllVariables and pass the filters from the webview
-                vscode.commands.executeCommand('whattheduck.refactor', message.filters);
+            switch (message.command) {
+                case 'refactor':
+                    // Call renameAllVariables and pass the filters from the webview
+                    vscode.commands.executeCommand('whattheduck.refactor', message.filters);
+                    break;
+                case 'save':
+                    this.saveConfig(message.filters);
+                    break;                    
             }
         });
+    }
+
+    private saveConfig(filters: string) {
+        console.log(filters);
+        const configPath = path.join(this.context.globalStorageUri.fsPath, 'filter-config.json');
+        fs.writeFileSync(configPath, filters, 'utf8');
+        const filtersArray = JSON.parse(filters);
+        vscode.window.showInformationMessage(`Configuration saved successfully! Filters: ${filtersArray.join(', ')}`);
+    }
+
+    private loadConfig(webview: vscode.Webview) {
+        const configPath = path.join(this.context.globalStorageUri.fsPath, 'filter-config.json');
+        if (fs.existsSync(configPath)) {
+            const filters = fs.readFileSync(configPath, 'utf8');
+            webview.postMessage({ command: 'load', filters });
+        }
     }
 
     private getWebviewContent(): string {
@@ -186,6 +216,12 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
                     <div class="button-container">
                         <button id="refactorButton">Refactor</button>
                     </div>
+
+                    <br>
+
+                    <div class="button-container">
+                        <button id="saveButton">Save</button>
+                    </div>
                 </div>
 
                 <script>
@@ -199,8 +235,29 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
                         // Send the selected filters to the VS Code extension
                         vscode.postMessage({ command: 'refactor', filters });
                     });
+
+                    document.getElementById('saveButton').addEventListener('click', () => {
+                        // Save the checked filters to a json file
+                        const filters = Array.from(document.querySelectorAll('input[type="checkbox"]:checked'))
+                        .map(checkbox => checkbox.id);
+                        const json = JSON.stringify(filters);
+
+                        // Send the save command to the VS Code extension
+                            vscode.postMessage({ command: 'save', filters: json });
+                        });
+
+                        // Load the saved configuration when the webview is opened
+                    window.addEventListener('message', event => {
+                        const message = event.data;
+                        if (message.command === 'load') {
+                            const filters = JSON.parse(message.filters);
+                            filters.forEach(filter => {
+                                document.getElementById(filter).checked = true;
+                            });
+                        }
+                    });
                 </script>
             </body>
-            </html>`;
+        </html>`;
     }
 }
