@@ -181,6 +181,11 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
                         <label for="removeNestedConditionals" class="checkbox-label">
                             Remove Nested Conditionals
                         </label>
+
+                        <input type="checkbox" id="analyseTimeComplexity" />
+                        <label for="analyseTimeComplexity" class="checkbox-label">
+                            Analyse Time Complexity
+                        </label>
                     </div>
 
                     <div class="button-container">

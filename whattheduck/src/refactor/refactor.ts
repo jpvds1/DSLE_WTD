@@ -32,15 +32,15 @@ export async function refactor(filters: string[]) {
             cancellable: false
         },
         async () => {
-            let newText: string | null = null;
+            let responseText: string | null = null;
             try {
-                newText = await fetchRefactorResponse(code, filters);
+                responseText = await fetchRefactorResponse(code, filters);
             } catch (error) {
                 vscode.window.showErrorMessage('An error occurred while fetching response.');
                 return;
             }
             
-            if (!newText) {
+            if (!responseText) {
                 vscode.window.showErrorMessage('No response from backend.');
                 return;
             }
@@ -50,13 +50,15 @@ export async function refactor(filters: string[]) {
 
             const language = editor.document.uri.path.split('.').pop();
             const uri = vscode.Uri.parse(`refactor://authority/refactor.${language}`);
-            provider.updateContent(uri, newText);
+
+            provider.updateContent(uri, responseText);
 
             await showDiff(editor.document.uri, uri);
-            await showQuickPick(editor, newText);
+            await showQuickPick(editor, responseText);
         }
     );
 }
+
 
 async function fetchRefactorResponse(code: string, filters: string[]): Promise<string | null> {
     const response = await fetch('http://localhost:3200/refactor', {
