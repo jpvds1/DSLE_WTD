@@ -5,7 +5,7 @@ const model = new GeminiModel();
 export default (app) => {
     app.post('/refactor', async (req, res) => {
         const { code, filters } = req.body;
-        let prompt = `In the following code, perform the following tasks. Ensure that the refactoring preserves functionality and adheres to standard naming conventions. Provide only the updated code, without any additional comments (except the one related to the time complexity), explanations, or formatting.\n`;
+        let prompt = `In the following code, perform the following tasks. Ensure that the refactoring preserves functionality and adheres to standard naming conventions. Provide only the updated code, without any additional comments, explanations, or formatting.\n`;
 
         if (filters.includes('renameVariables')) {
             prompt += `Rename all variables to reflect their values.\n`;
@@ -44,7 +44,7 @@ export default (app) => {
             prompt += `Replace nested conditionals with guard clauses. Convert the nested conditional into a guard clause.\n`;
         }
         if (filters.includes('analyseTimeComplexity')) {
-            prompt = `Analyse the time complexity of the code and provide a brief explanation, in a comment, of why your code is a better option, refering (O notation) time complexity, followed by the refactored code.`;    
+            prompt += `Analyse the time complexity of the code, provding in a comment its Big O notation and, if it can be improved, provide a refactored version of the code, with a better time complexity and reasoning, in a comment.\n`;
         }
 
         prompt += `Here is the code:\n${code}`;
