@@ -46,6 +46,9 @@ export default (app) => {
         if (filters.includes('analyseTimeComplexity')) {
             prompt += `Analyse the time complexity of the code, provding in a comment its Big O notation and, if it can be improved, provide a refactored version of the code, with a better time complexity and reasoning, in a comment.\n`;
         }
+        if (filters.includes('analyseSpaceComplexity')) {
+            prompt += `Analyse the space complexity of the code, providing in a comment its Big O notation and, if it can be improved, provide a refactored version of the code, with a better space complexity and reasoning, in a comment.\n`;
+        }
 
         prompt += `Here is the code:\n${code}`;
 

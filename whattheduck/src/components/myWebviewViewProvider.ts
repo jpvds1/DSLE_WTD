@@ -186,6 +186,11 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
                         <label for="analyseTimeComplexity" class="checkbox-label">
                             Analyse Time Complexity
                         </label>
+
+                        <input type="checkbox" id="analyseSpaceComplexity" />
+                        <label for="analyseSpaceComplexity" class="checkbox-label">
+                            Analyse Space Complexity
+                        </label>
                     </div>
 
                     <div class="button-container">
