@@ -181,6 +181,11 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
                         <label for="removeNestedConditionals" class="checkbox-label">
                             Remove Nested Conditionals
                         </label>
+
+                        <input type="checkbox" id="refactorMultipleFiles" />
+                        <label for="refactorMultipleFiles" class="checkbox-label">
+                            Refactor All Open Files
+                        </label>
                     </div>
 
                     <div class="button-container">

@@ -2,60 +2,107 @@ import * as vscode from 'vscode';
 import { MyProvider } from './provider';
 
 export async function refactor(filters: string[]) {
-    if (filters.length === 0) {
+    if (filters.length === 0 || (filters.length === 1 && filters[0] === 'refactorMultipleFiles')) {
         vscode.window.showErrorMessage('No filters selected.');
         return;
     }
-
-    const editor = vscode.window.activeTextEditor;
-
-    if (!editor) {
-        vscode.window.showErrorMessage('No active editor found.');
-        return;
-    }
-
-    const document = editor.document;
-    const code = document.getText();
 
     const progressMsgs = [
         'Floating through a bath of refactorings... hold tight!',
         "Loading... waddling as fast as we can!",
         "Bubbling up your results... almost there!",
         "Patience is floating! Just a few more bubbles...",
-    ]
+    ];
     const progressMsg = progressMsgs[Math.floor(Math.random() * progressMsgs.length)];
 
-    await vscode.window.withProgress(
-        {
-            location: vscode.ProgressLocation.Notification,
-            title: progressMsg,
-            cancellable: false
-        },
-        async () => {
-            let newText: string | null = null;
-            try {
-                newText = await fetchRefactorResponse(code, filters);
-            } catch (error) {
-                vscode.window.showErrorMessage('An error occurred while fetching response.');
-                return;
-            }
-            
-            if (!newText) {
-                vscode.window.showErrorMessage('No response from backend.');
-                return;
-            }
-
-            const provider = new MyProvider();
-            vscode.workspace.registerTextDocumentContentProvider('refactor', provider);
-
-            const language = editor.document.uri.path.split('.').pop();
-            const uri = vscode.Uri.parse(`refactor://authority/refactor.${language}`);
-            provider.updateContent(uri, newText);
-
-            await showDiff(editor.document.uri, uri);
-            await showQuickPick(editor, newText);
+    if (filters.includes('refactorMultipleFiles')) {
+        const editors = vscode.window.visibleTextEditors;
+        if (editors.length === 0) {
+            vscode.window.showErrorMessage('No active editor found.');
+            return;
         }
-    );
+        vscode.window.showInformationMessage('AIAI');
+        for(const editor of editors) {
+            const document = editor.document;
+            const code = document.getText();
+            vscode.window.showInformationMessage('AIAI code: ' + code);
+            await vscode.window.withProgress(
+                {
+                    location: vscode.ProgressLocation.Notification,
+                    title: progressMsg,
+                    cancellable: false
+                },
+                async () => {
+                    let newText: string | null = null;
+                    try {
+                        newText = await fetchRefactorResponse(code, filters);
+                    } catch (error) {
+                        vscode.window.showErrorMessage('An error occurred while fetching response.');
+                        return;
+                    }
+                    
+                    if (!newText) {
+                        vscode.window.showErrorMessage('No response from backend.');
+                        return;
+                    }
+
+                    const provider = new MyProvider();
+                    vscode.workspace.registerTextDocumentContentProvider('refactor', provider);
+
+                    const language = editor.document.uri.path.split('.').pop();
+                    const uri = vscode.Uri.parse(`refactor://authority/refactor.${language}`);
+                    provider.updateContent(uri, newText);
+
+                    await showDiff(editor.document.uri, uri);
+                    await showQuickPick(editor, newText);
+                }
+            );
+        } 
+    } else {
+        vscode.window.showInformationMessage('UIUI');
+        const editor = vscode.window.activeTextEditor;
+
+        if (!editor) {
+            vscode.window.showErrorMessage('No active editor found.');
+            return;
+        }
+
+        const document = editor.document;
+        const code = document.getText();
+        vscode.window.showInformationMessage('UIUI code: ' + code);
+
+        await vscode.window.withProgress(
+            {
+                location: vscode.ProgressLocation.Notification,
+                title: progressMsg,
+                cancellable: false
+            },
+            async () => {
+                let newText: string | null = null;
+                try {
+                    newText = await fetchRefactorResponse(code, filters);
+                } catch (error) {
+                    vscode.window.showErrorMessage('An error occurred while fetching response.');
+                    return;
+                }
+                
+                if (!newText) {
+                    vscode.window.showErrorMessage('No response from backend.');
+                    return;
+                }
+
+                const provider = new MyProvider();
+                vscode.workspace.registerTextDocumentContentProvider('refactor', provider);
+
+                const language = editor.document.uri.path.split('.').pop();
+                const uri = vscode.Uri.parse(`refactor://authority/refactor.${language}`);
+                provider.updateContent(uri, newText);
+
+                await showDiff(editor.document.uri, uri);
+                await showQuickPick(editor, newText);
+            }
+        );
+    }
 }
 
 async function fetchRefactorResponse(code: string, filters: string[]): Promise<string | null> {
