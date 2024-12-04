@@ -54,14 +54,17 @@ export async function refactor(filters: string[]) {
                 vscode.window.showErrorMessage('No response from backend.');
                 return;
             }
+            
+            const refactoredCode = getRefactoredCode(editor, newText, selection);
 
             const provider = new MyProvider();
             vscode.workspace.registerTextDocumentContentProvider('refactor', provider);
 
             const language = editor.document.uri.path.split('.').pop();
             const uri = vscode.Uri.parse(`refactor://authority/refactor.${language}`);
-            provider.updateContent(uri, newText);
+            provider.updateContent(uri, refactoredCode);
 
+            
             await showDiff(editor.document.uri, uri);
             await showQuickPick(editor, newText, selection);
         }
@@ -90,6 +93,20 @@ async function fetchRefactorResponse(code: string, filters: string[]): Promise<s
     return newText;
 }
 
+function getRefactoredCode(editor: vscode.TextEditor, newText: string, selection: vscode.Selection | null) {
+    const document = editor.document;
+
+    if (selection) {
+        const fullText = document.getText();
+        const startOffset = document.offsetAt(selection.start);
+        const endOffset = document.offsetAt(selection.end);
+        
+        return fullText.slice(0, startOffset) + newText + fullText.slice(endOffset);
+    } 
+    
+    return newText;
+}
+
 async function showDiff(originalUri: vscode.Uri, refactorUri: vscode.Uri) {
     await vscode.commands.executeCommand(
         'vscode.diff',
@@ -98,6 +115,7 @@ async function showDiff(originalUri: vscode.Uri, refactorUri: vscode.Uri) {
         'Refactor Preview'
     );
 }
+
 
 async function showQuickPick(editor: vscode.TextEditor, newText: string, selection: vscode.Selection | null) {
     const quickPick = vscode.window.showQuickPick(['Accept', 'Reject'], {
