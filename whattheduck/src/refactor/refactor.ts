@@ -16,6 +16,7 @@ export async function refactor(filters: string[]) {
 
     const document = editor.document;
     const code = document.getText();
+    const language = editor.document.uri.path.split('.').pop() || '';
 
     const progressMsgs = [
         'Floating through a bath of refactorings... hold tight!',
@@ -34,7 +35,7 @@ export async function refactor(filters: string[]) {
         async () => {
             let newText: string | null = null;
             try {
-                newText = await fetchRefactorResponse(code, filters);
+                newText = await fetchRefactorResponse(code, language, filters);
             } catch (error) {
                 vscode.window.showErrorMessage('An error occurred while fetching response.');
                 return;
@@ -48,7 +49,6 @@ export async function refactor(filters: string[]) {
             const provider = new MyProvider();
             vscode.workspace.registerTextDocumentContentProvider('refactor', provider);
 
-            const language = editor.document.uri.path.split('.').pop();
             const uri = vscode.Uri.parse(`refactor://authority/refactor.${language}`);
             provider.updateContent(uri, newText);
 
@@ -58,10 +58,10 @@ export async function refactor(filters: string[]) {
     );
 }
 
-async function fetchRefactorResponse(code: string, filters: string[]): Promise<string | null> {
+async function fetchRefactorResponse(code: string, language: string, filters: string[]): Promise<string | null> {
     const response = await fetch('http://localhost:3200/refactor', {
         method: 'POST',
-        body: JSON.stringify({ code: code, filters: filters }),
+        body: JSON.stringify({ code: code, language: language, filters: filters }),
         headers: { 'Content-Type': 'application/json' },
     });
 
