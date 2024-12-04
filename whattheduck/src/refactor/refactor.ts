@@ -24,7 +24,6 @@ export async function refactor(filters: string[]) {
         code = document.getText(editor.selection);
     }
 
-    vscode.window.showInformationMessage('Refactoring...' + code);
 
     const progressMsgs = [
         'Floating through a bath of refactorings... hold tight!',
