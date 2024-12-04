@@ -15,7 +15,16 @@ export async function refactor(filters: string[]) {
     }
 
     const document = editor.document;
-    const code = document.getText();
+    let code = "";
+
+    // Get the selected text or the entire document
+    if (editor.selection.isEmpty) {
+        code = document.getText();
+    } else {
+        code = document.getText(editor.selection);
+    }
+
+    vscode.window.showInformationMessage('Refactoring...' + code);
 
     const progressMsgs = [
         'Floating through a bath of refactorings... hold tight!',
@@ -110,8 +119,4 @@ async function showQuickPick(editor: vscode.TextEditor, newText: string) {
             });
         }
     });
-}
-
-export async function refactorSelected() {
-    vscode.window.showInformationMessage('Refactor Selected!');
 }

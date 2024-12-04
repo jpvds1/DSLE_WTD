@@ -26,10 +26,6 @@
             {
                 "command": "whattheduck.refactor",
                 "title": "Refactor Code"
-            },
-            {
-                "command": "whattheduck.refactorSelected",
-                "title": "Refactor Selected Code"
             }
         ],
         "viewsContainers": {
@@ -47,14 +43,6 @@
                     "type": "webview",
                     "id": "whattheduck.webview",
                     "name": "Refactor Options"
-                }
-            ]
-        },
-        "menus": {
-            "editor/context": [
-                {
-                "when": "editorHasSelection",
-                "command": "whattheduck.refactorSelected"
                 }
             ]
         }
