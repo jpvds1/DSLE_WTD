@@ -28,8 +28,8 @@
                 "title": "Refactor Code"
             },
             {
-                "command": "whattheduck.configs",
-                "title": "Configurations"
+                "command": "whattheduck.settings",
+                "title": "Settings"
             }
         ],
         "viewsContainers": {
