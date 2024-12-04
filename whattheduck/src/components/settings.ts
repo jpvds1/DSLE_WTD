@@ -5,74 +5,64 @@ import * as fs from 'fs';
 export class mySettings {
     private readonly extensionUri: vscode.Uri;
     private languages = ['javascript', 'typescript', 'python', 'java', 'c', 'c++', 'c#', 'rust'];
-    private languageSettings: { [key: string]: boolean } | undefined = undefined;
-    // Global variable to hold the reference to the webview panel
+
+    // Variable to hold the current language settings
+    private languageSettings: { [key: string]: boolean } = {};
+
+    // Variable to hold the reference to the webview panel
     private settingsPanel: vscode.WebviewPanel | undefined;
 
     constructor(private readonly context: vscode.ExtensionContext) {
         this.extensionUri = context.extensionUri;
+        this.loadSettings();
     }
 
-    private initializeLanguageSettigns() {
-        this.languageSettings = {};
-
+    // Initialize language settings with default values
+    private initializeLanguageSettings() {
         this.languages.forEach((language) => {
-            this.languageSettings![language] = true;
+            this.languageSettings[language] = true;
         });
-    }
-
-    private generateJsonString() {
-        const settingsArray = Object.keys(this.languageSettings!)
-            .filter((language) => this.languageSettings![language])
-            .map((language) => language);
-
-        return JSON.stringify(settingsArray);
     }
 
     // Function to save the settings
     private saveSettings() {
-        // Get the path of the globalStorageUri
-        const globalStorageDir = this.context.globalStorageUri.fsPath;
+        const settingsDir = path.join(this.context.globalStorageUri.fsPath, 'settings');
 
-        // Create the 'settings' folder inside the globalStorage directory
-        const settingsDir = path.join(globalStorageDir, 'settings');
-
-        // Check if the 'config' folder exists, if not, create it
+        // Ensure the directory exists
         if (!fs.existsSync(settingsDir)) {
             fs.mkdirSync(settingsDir, { recursive: true });
         }
 
-        // Define the full path for the settings file
-        const configPath = path.join(settingsDir, 'settings.json');
+        const settingsPath = path.join(settingsDir, 'settings.json');
 
-        const settingsArray = this.generateJsonString();
-
-        // Write the filters to the JSON file inside the 'config' folder
-        fs.writeFileSync(configPath, settingsArray, 'utf8');
-
-        vscode.window.showInformationMessage(`Configuration saved successfully! Settings: ${settingsArray}`);
+        // Save the settings as JSON
+        fs.writeFileSync(settingsPath, JSON.stringify(this.languageSettings, null, 4), 'utf8');
     }
 
+    // Function to load the settings
     private loadSettings() {
         const settingsPath = path.join(this.context.globalStorageUri.fsPath, 'settings', 'settings.json');
         if (fs.existsSync(settingsPath)) {
             try {
-                const settings = fs.readFileSync(settingsPath, 'utf8');
-                return true;
+                const fileContent = fs.readFileSync(settingsPath, 'utf8');
+                const parsedSettings = JSON.parse(fileContent);
+
+                if (typeof parsedSettings === 'object' && parsedSettings !== null) {
+                    this.languageSettings = parsedSettings;
+                } else {
+                    throw new Error('Invalid settings format.');
+                }
             } catch (error) {
-                vscode.window.showErrorMessage('Failed to read or parse the settings file');
-                return false;
+                vscode.window.showErrorMessage('Failed to load settings. Reverting to defaults.');
+                this.initializeLanguageSettings();
             }
         } else {
-            return false;
+            this.initializeLanguageSettings();
         }
     }
 
+    // Function to create the settings webview
     public createSettingsWebview() {
-        if (!this.languageSettings) {
-            this.initializeLanguageSettigns();
-        }
-
         if (this.settingsPanel) {
             if (!this.settingsPanel.visible) {
                 this.settingsPanel.reveal(vscode.ViewColumn.Beside);
@@ -118,7 +108,7 @@ export class mySettings {
         }
     }
 
-    // Function to get the content of the settings page
+    // Function to get the content of the settings page and replace the placeholders
     private getSettingsContent(): string {
         const htmlPath = vscode.Uri.file(path.join(__dirname, '../../src/components/WebViews/settings.html'));
         let htmlContent = fs.readFileSync(htmlPath.fsPath, 'utf8');
