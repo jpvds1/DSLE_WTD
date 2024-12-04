@@ -8,7 +8,6 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
 
     constructor(private readonly context: vscode.ExtensionContext) {
         this.extensionUri = context.extensionUri;
-        console.log('Global Storage Path:', this.context.globalStorageUri.fsPath);
     }
 
     resolveWebviewView(webviewView: vscode.WebviewView) {
@@ -19,8 +18,16 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
         // Set the HTML content of the webview
         webviewView.webview.html = this.getWebviewContent();
 
-        // Load the saved configuration and send it to the webview
+
+        // Initially load the config when the webview is created
         this.loadConfig(webviewView.webview);
+
+        // Trigger the loadConfig function only when the webview becomes visible again
+        webviewView.onDidChangeVisibility(() => {
+            if (webviewView.visible) {
+                this.loadConfig(webviewView.webview);  // No need to reload the content every time, only when visible
+            }
+        });
 
         // Listen for messages from the webview
         webviewView.webview.onDidReceiveMessage((message) => {
@@ -36,19 +43,40 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
         });
     }
 
-    private saveConfig(filters: string) {
-        console.log(filters);
-        const configPath = path.join(this.context.globalStorageUri.fsPath, 'filter-config.json');
+    private saveConfig(filters: string) {    
+        // Get the path of the globalStorageUri
+        const globalStorageDir = this.context.globalStorageUri.fsPath;
+    
+        // Create the 'config' folder inside the globalStorage directory
+        const configDir = path.join(globalStorageDir, 'config');
+        
+        // Check if the 'config' folder exists, if not, create it
+        if (!fs.existsSync(configDir)) {
+            fs.mkdirSync(configDir, { recursive: true });
+        }
+    
+        // Define the full path for the filter config file
+        const configPath = path.join(configDir, 'filter-config.json');
+    
+        // Write the filters to the JSON file inside the 'config' folder
         fs.writeFileSync(configPath, filters, 'utf8');
+        
         const filtersArray = JSON.parse(filters);
         vscode.window.showInformationMessage(`Configuration saved successfully! Filters: ${filtersArray.join(', ')}`);
     }
 
     private loadConfig(webview: vscode.Webview) {
-        const configPath = path.join(this.context.globalStorageUri.fsPath, 'filter-config.json');
+        const configPath = path.join(this.context.globalStorageUri.fsPath, 'config', 'filter-config.json');
         if (fs.existsSync(configPath)) {
-            const filters = fs.readFileSync(configPath, 'utf8');
-            webview.postMessage({ command: 'load', filters });
+            try {
+                const filters = fs.readFileSync(configPath, 'utf8');
+                webview.postMessage({ command: 'load', filters });
+            } catch (error) {
+                console.error('Failed to read or parse the config file:', error);
+                webview.postMessage({ command: 'load', filters: '[]' });  // Send empty array as fallback
+            }
+        } else {
+            webview.postMessage({ command: 'load', filters: '[]' });  // No config, send empty array
         }
     }
 
@@ -246,14 +274,23 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
                             vscode.postMessage({ command: 'save', filters: json });
                         });
 
-                        // Load the saved configuration when the webview is opened
+                    // Load the saved configuration
                     window.addEventListener('message', event => {
                         const message = event.data;
                         if (message.command === 'load') {
-                            const filters = JSON.parse(message.filters);
-                            filters.forEach(filter => {
-                                document.getElementById(filter).checked = true;
-                            });
+                            try {
+                                const filters = JSON.parse(message.filters);
+
+                                // Make sure filters are not empty and load the checkbox states
+                                filters.forEach(filter => {
+                                    const checkbox = document.getElementById(filter);
+                                    if (checkbox) {
+                                        checkbox.checked = true;
+                                    }
+                                });
+                            } catch (error) {
+                                console.error('Error parsing filters:', error);
+                            }
                         }
                     });
                 </script>

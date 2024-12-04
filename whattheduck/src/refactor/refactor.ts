@@ -34,6 +34,7 @@ export async function refactor(filters: string[]) {
         async () => {
             let newText: string | null = null;
             try {
+                console.log(code, filters);
                 newText = await fetchRefactorResponse(code, filters);
             } catch (error) {
                 vscode.window.showErrorMessage('An error occurred while fetching response.');
