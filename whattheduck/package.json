@@ -26,6 +26,10 @@
             {
                 "command": "whattheduck.refactor",
                 "title": "Refactor Code"
+            },
+            {
+                "command": "whattheduck.configs",
+                "title": "Configurations"
             }
         ],
         "viewsContainers": {
