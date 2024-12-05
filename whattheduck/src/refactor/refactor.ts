@@ -90,13 +90,14 @@ async function fetchRefactorResponse(code: string, filters: string[]): Promise<s
     }
 
     let newText = result.response;
-    if (!filters.includes('analyseTimeComplexity')) {
+    if (!filters.includes('analyseTimeComplexity') && !filters.includes('analyseSpaceComplexity')) {
         newText = newText.split("```")[1];
         newText = newText.split("\n").slice(1).join("\n");
     }
     else {
         newText = newText.replace("```java", '').replace("```", '');
     }
+
     return newText;
 }
 
