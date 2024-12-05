@@ -42,7 +42,7 @@ export async function refactor(filters: string[]) {
             cancellable: false
         },
         async () => {
-            let responseText: string | null = null;
+            let newText: string | null = null;
             try {
                 console.log(code, filters);
                 newText = await fetchRefactorResponse(code, filters);
@@ -51,11 +51,10 @@ export async function refactor(filters: string[]) {
                 return;
             }
             
-            if (!responseText) {
-                vscode.window.showErrorMessage('No response from backend.');
+            if (newText === null) {
+                vscode.window.showErrorMessage('Failed to refactor code.');
                 return;
             }
-            
             const refactoredCode = getRefactoredCode(editor, newText, selection);
 
             const provider = new MyProvider();
