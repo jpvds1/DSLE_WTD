@@ -139,27 +139,9 @@ export async function refactor(filters: string[]) {
             await showDiff(editor.document.uri, uri);
             await showQuickPick(editor, newText, selection);
         }
-
-        const provider = new MyProvider();
-        vscode.workspace.registerTextDocumentContentProvider(
-          "refactor",
-          provider
-        );
-
-        const language = editor.document.uri.path.split(".").pop();
-        const uri = vscode.Uri.parse(
-          `refactor://authority/refactor.${language}`
-        );
-        provider.updateContent(uri, newText);
-
-        await showDiff(editor.document.uri, uri);
-        await showQuickPick(editor, newText);
-      }
     );
   }
 }
-
-
 
 async function fetchRefactorResponse(code: string, filters: string[]): Promise<string | null> {
     const response = await fetch('http://localhost:3200/refactor', {
@@ -182,34 +164,23 @@ async function fetchRefactorResponse(code: string, filters: string[]): Promise<s
     return null;
   }
 
-  let newText = result.response;
-  if (typeof newText !== "string" || newText.trim() === "") {
+  let resultText = result.response;
+  if (typeof resultText !== "string" || resultText.trim() === "") {
     console.log("Received invalid or empty response text.");
     return null;
   }
-  if (!newText.includes("```")) {
+  if (!resultText.includes("```")) {
     console.log("No code block found in the response.");
-    return newText;
+    return resultText;
   }
   try {
-    newText = newText.split("```")[1];
-    newText = newText.split("\n").slice(1).join("\n");
+    resultText = resultText.split("```")[1];
+    resultText = resultText.split("\n").slice(1).join("\n");
   } catch (error) {
     console.log("Error while processing response: ", error);
     return null;
   }
-  return newText;
-
-    let newText = result.response;
-    if (!filters.includes('analyseTimeComplexity') && !filters.includes('analyseSpaceComplexity')) {
-        newText = newText.split("```")[1];
-        newText = newText.split("\n").slice(1).join("\n");
-    }
-    else {
-        newText = newText.replace("```java", '').replace("```", '');
-    }
-
-    return newText;
+  return resultText;
 }
 
 function getRefactoredCode(editor: vscode.TextEditor, newText: string, selection: vscode.Selection | null) {
@@ -234,33 +205,6 @@ async function showDiff(originalUri: vscode.Uri, refactorUri: vscode.Uri) {
     refactorUri,
     "Refactor Preview"
   );
-}
-
-async function showQuickPick(editor: vscode.TextEditor, newText: string) {
-  const quickPick = vscode.window.showQuickPick(["Accept", "Reject"], {
-    placeHolder: "Do you want to accept the changes?",
-  });
-
-  quickPick.then(async (value) => {
-    vscode.commands.executeCommand("workbench.action.closeActiveEditor");
-
-    if (value === "Accept") {
-      const document = await vscode.workspace.openTextDocument(
-        editor.document.uri
-      );
-      const edit = await vscode.window.showTextDocument(document, {
-        preview: false,
-      });
-
-      await edit.edit((editBuilder) => {
-        const fullRange = new vscode.Range(
-          document.positionAt(0),
-          document.positionAt(document.getText().length)
-        );
-        editBuilder.replace(fullRange, newText);
-      });
-    }
-  });
 }
 
 async function showAllDiffs(
