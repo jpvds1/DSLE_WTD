@@ -43,6 +43,10 @@ export default (app) => {
         if (filters.includes('replaceNestedConditionals')) {
             prompt += `Replace nested conditionals with guard clauses. Convert the nested conditional into a guard clause.\n`;
         }
+        if(filters.includes('highExpensiveOperation')) {
+            prompt += `Detect and highlight expensive operations, such as nested loops or repeated API/database calls, in both the original and refactored code.\n`;
+        }
+
 
         prompt += `Here is the code:\n${code}`;
 

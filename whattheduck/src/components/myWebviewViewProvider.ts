@@ -5,25 +5,25 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
 
     constructor(private readonly extensionUri: vscode.Uri) { }
 
-    resolveWebviewView(webviewView: vscode.WebviewView) {
-        webviewView.webview.options = {
+  resolveWebviewView(webviewView: vscode.WebviewView) {
+    webviewView.webview.options = {
             enableScripts: true
-        };
+    };
 
-        // Set the HTML content of the webview
-        webviewView.webview.html = this.getWebviewContent();
+    // Set the HTML content of the webview
+    webviewView.webview.html = this.getWebviewContent();
 
-        // Listen for messages from the webview
-        webviewView.webview.onDidReceiveMessage((message) => {
+    // Listen for messages from the webview
+    webviewView.webview.onDidReceiveMessage((message) => {
             if (message.command === 'refactor') {
-                // Call renameAllVariables and pass the filters from the webview
+        // Call renameAllVariables and pass the filters from the webview
                 vscode.commands.executeCommand('whattheduck.refactor', message.filters);
-            }
-        });
-    }
+      }
+    });
+  }
 
-    private getWebviewContent(): string {
-        return `
+  private getWebviewContent(): string {
+    return `
             <!DOCTYPE html>
             <html lang="en">
             <head>
@@ -182,6 +182,11 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
                             Remove Nested Conditionals
                         </label>
 
+                         <input type="checkbox" id="highExpensiveOperation" />
+                        <label for="highExpensiveOperation" class="checkbox-label">
+                            High Expensive Operation
+                        </label>
+
                         <input type="checkbox" id="refactorMultipleFiles" />
                         <label for="refactorMultipleFiles" class="checkbox-label">
                             Refactor All Open Files
@@ -207,5 +212,5 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
                 </script>
             </body>
             </html>`;
-    }
+  }
 }
