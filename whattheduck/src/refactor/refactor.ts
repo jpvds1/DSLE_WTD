@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { MyProvider } from './provider';
+import { get } from 'axios';
 
 export async function refactor(filters: string[]) {
     if (filters.length === 0) {
@@ -17,18 +18,14 @@ export async function refactor(filters: string[]) {
     const document = editor.document;
     const code = document.getText();
 
-    const progressMsgs = [
-        'Floating through a bath of refactorings... hold tight!',
-        "Loading... waddling as fast as we can!",
-        "Bubbling up your results... almost there!",
-        "Patience is floating! Just a few more bubbles...",
-    ]
-    const progressMsg = progressMsgs[Math.floor(Math.random() * progressMsgs.length)];
+    await getRefactorResponse(code, filters, editor);
+}
 
+async function getRefactorResponse(code: string, filters: string[], editor: vscode.TextEditor) {
     await vscode.window.withProgress(
         {
             location: vscode.ProgressLocation.Notification,
-            title: progressMsg,
+            title: getProgressMessage(),
             cancellable: false
         },
         async () => {
@@ -53,9 +50,20 @@ export async function refactor(filters: string[]) {
             provider.updateContent(uri, newText);
 
             await showDiff(editor.document.uri, uri);
-            await showQuickPick(editor, newText);
+            await showQuickPick(editor, newText, filters);
         }
     );
+}
+
+function getProgressMessage() {
+    const progressMsgs = [
+        'Floating through a bath of refactorings... hold tight!',
+        "Loading... waddling as fast as we can!",
+        "Bubbling up your results... almost there!",
+        "Patience is floating! Just a few more bubbles...",
+    ]
+
+    return progressMsgs[Math.floor(Math.random() * progressMsgs.length)];
 }
 
 async function fetchRefactorResponse(code: string, filters: string[]): Promise<string | null> {
@@ -89,9 +97,9 @@ async function showDiff(originalUri: vscode.Uri, refactorUri: vscode.Uri) {
     );
 }
 
-async function showQuickPick(editor: vscode.TextEditor, newText: string) {
-    const quickPick = vscode.window.showQuickPick(['Accept', 'Reject'], {
-        placeHolder: 'Do you want to accept the changes?',
+async function showQuickPick(editor: vscode.TextEditor, newText: string, filters: string[]) {
+    const quickPick = vscode.window.showQuickPick(['Accept', 'Reject', 'Re-generate'], {
+        placeHolder: 'What do you want to do?',
     });
 
     quickPick.then(async (value) => {
@@ -108,6 +116,12 @@ async function showQuickPick(editor: vscode.TextEditor, newText: string) {
                 );
                 editBuilder.replace(fullRange, newText);
             });
+        }
+        else if (value === 'Re-generate') {
+            const document = await vscode.workspace.openTextDocument(editor.document.uri);
+            const code = document.getText();
+
+            await getRefactorResponse(code, filters, editor);
         }
     });
 }
