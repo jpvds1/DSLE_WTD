@@ -28,6 +28,7 @@ export function activate(context: vscode.ExtensionContext) {
 	// Register the renameAllVariables command
 	const refactorCommand = vscode.commands.registerCommand('whattheduck.refactor', refactor);
 	context.subscriptions.push(refactorCommand);
+	
 
 	// Register the webview provider
     const webviewProvider = new MyWebviewViewProvider(context);
