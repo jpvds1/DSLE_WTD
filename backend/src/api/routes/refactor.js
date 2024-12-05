@@ -43,10 +43,18 @@ export default (app) => {
         if (filters.includes('replaceNestedConditionals')) {
             prompt += `Replace nested conditionals with guard clauses. Convert the nested conditional into a guard clause.\n`;
         }
+
         if(filters.includes('highExpensiveOperation')) {
             prompt += `Detect and highlight expensive operations, such as nested loops or repeated API/database calls, in both the original and refactored code.\n`;
         }
 
+        if (filters.includes('analyseTimeComplexity')) {
+            prompt += `Analyse the time complexity of the code, provding in a comment its Big O notation and, if it can be improved, provide a refactored version of the code, with a better time complexity and reasoning, in a comment.\n`;
+        }
+      
+        if (filters.includes('analyseSpaceComplexity')) {
+            prompt += `Analyse the space complexity of the code, providing in a comment its Big O notation and, if it can be improved, provide a refactored version of the code, with a better space complexity and reasoning, in a comment.\n`;
+        }
 
         prompt += `Here is the code:\n${code}`;
 
