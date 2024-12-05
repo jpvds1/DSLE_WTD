@@ -30,7 +30,7 @@ export function activate(context: vscode.ExtensionContext) {
 	context.subscriptions.push(refactorCommand);
 
 	// Register the webview provider
-    const webviewProvider = new MyWebviewViewProvider(context.extensionUri);
+    const webviewProvider = new MyWebviewViewProvider(context);
     context.subscriptions.push(
         vscode.window.registerWebviewViewProvider(MyWebviewViewProvider.viewType, webviewProvider)
     );	
