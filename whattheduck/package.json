@@ -29,7 +29,7 @@
             },
             {
                 "command": "whattheduck.settings",
-                "title": "Settings"
+                "title": "WhatTheDuck Extension Settings"
             }
         ],
         "viewsContainers": {
