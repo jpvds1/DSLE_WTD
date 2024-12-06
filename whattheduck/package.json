@@ -22,10 +22,6 @@
             {
                 "command": "whattheduck.helloWorld",
                 "title": "Hello World"
-            },
-            {
-                "command": "whattheduck.refactor",
-                "title": "Refactor Code"
             }
         ],
         "viewsContainers": {
