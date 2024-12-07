@@ -15,14 +15,24 @@ export async function refactor(filters: string[]) {
     }
 
     const document = editor.document;
-    const code = document.getText();
+    let code = "";
+    let selection = null;
+
+    // Get the selected text or the entire document
+    if (editor.selection.isEmpty) {
+        code = document.getText();
+    } else {
+        code = document.getText(editor.selection);
+        selection = editor.selection;
+    }
+
 
     const progressMsgs = [
         'Floating through a bath of refactorings... hold tight!',
         "Loading... waddling as fast as we can!",
         "Bubbling up your results... almost there!",
         "Patience is floating! Just a few more bubbles...",
-    ]
+    ];
     const progressMsg = progressMsgs[Math.floor(Math.random() * progressMsgs.length)];
 
     await vscode.window.withProgress(
@@ -34,29 +44,34 @@ export async function refactor(filters: string[]) {
         async () => {
             let newText: string | null = null;
             try {
+                console.log(code, filters);
                 newText = await fetchRefactorResponse(code, filters);
             } catch (error) {
                 vscode.window.showErrorMessage('An error occurred while fetching response.');
                 return;
             }
             
-            if (!newText) {
-                vscode.window.showErrorMessage('No response from backend.');
+            if (newText === null) {
+                vscode.window.showErrorMessage('Failed to refactor code.');
                 return;
             }
+            const refactoredCode = getRefactoredCode(editor, newText, selection);
 
             const provider = new MyProvider();
             vscode.workspace.registerTextDocumentContentProvider('refactor', provider);
 
             const language = editor.document.uri.path.split('.').pop();
             const uri = vscode.Uri.parse(`refactor://authority/refactor.${language}`);
-            provider.updateContent(uri, newText);
 
+            provider.updateContent(uri, refactoredCode);
+
+            
             await showDiff(editor.document.uri, uri);
-            await showQuickPick(editor, newText);
+            await showQuickPick(editor, newText, selection);
         }
     );
 }
+
 
 async function fetchRefactorResponse(code: string, filters: string[]): Promise<string | null> {
     const response = await fetch('http://localhost:3200/refactor', {
@@ -75,8 +90,28 @@ async function fetchRefactorResponse(code: string, filters: string[]): Promise<s
     }
 
     let newText = result.response;
-    newText = newText.split("```")[1];
-    newText = newText.split("\n").slice(1).join("\n");
+    if (!filters.includes('analyseTimeComplexity') && !filters.includes('analyseSpaceComplexity')) {
+        newText = newText.split("```")[1];
+        newText = newText.split("\n").slice(1).join("\n");
+    }
+    else {
+        newText = newText.replace("```java", '').replace("```", '');
+    }
+
+    return newText;
+}
+
+function getRefactoredCode(editor: vscode.TextEditor, newText: string, selection: vscode.Selection | null) {
+    const document = editor.document;
+
+    if (selection) {
+        const fullText = document.getText();
+        const startOffset = document.offsetAt(selection.start);
+        const endOffset = document.offsetAt(selection.end);
+        
+        return fullText.slice(0, startOffset) + newText + fullText.slice(endOffset);
+    } 
+    
     return newText;
 }
 
@@ -89,7 +124,8 @@ async function showDiff(originalUri: vscode.Uri, refactorUri: vscode.Uri) {
     );
 }
 
-async function showQuickPick(editor: vscode.TextEditor, newText: string) {
+
+async function showQuickPick(editor: vscode.TextEditor, newText: string, selection: vscode.Selection | null) {
     const quickPick = vscode.window.showQuickPick(['Accept', 'Reject'], {
         placeHolder: 'Do you want to accept the changes?',
     });
@@ -102,11 +138,17 @@ async function showQuickPick(editor: vscode.TextEditor, newText: string) {
             const edit = await vscode.window.showTextDocument(document, { preview: false });
 
             await edit.edit((editBuilder) => {
-                const fullRange = new vscode.Range(
-                    document.positionAt(0),
-                    document.positionAt(document.getText().length)
-                );
-                editBuilder.replace(fullRange, newText);
+                if (selection) {
+                    // Replace only the selected text
+                    editBuilder.replace(selection, newText);
+                } else {
+                    // Replace the entire document
+                    const fullRange = new vscode.Range(
+                        document.positionAt(0),
+                        document.positionAt(document.getText().length)
+                    );
+                    editBuilder.replace(fullRange, newText);
+                }
             });
         }
     });
