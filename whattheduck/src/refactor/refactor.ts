@@ -1,12 +1,8 @@
 import * as vscode from 'vscode';
 import { MyProvider } from './provider';
-import { myDatabaseManager } from '../components/databaseManager';
+import * as db from '../components/databaseManager';
 
-let dbManager: myDatabaseManager | undefined;
 
-export function setup(db: myDatabaseManager): void {
-    dbManager = db;
-}
 
 export async function refactor(filters: string[]) {
     if (filters.length === 0) {
@@ -57,13 +53,13 @@ export async function refactor(filters: string[]) {
                 newText = await fetchRefactorResponse(code, filters);
             } catch (error) {
                 vscode.window.showErrorMessage('An error occurred while fetching response.');
-                await dbManager!.insertRecord(code, filters.join(', '), selected, true, '', false);
+                await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, true, '', false);
                 return;
             }
 
             if (newText === null) {
                 vscode.window.showErrorMessage('Failed to refactor code.');
-                await dbManager!.insertRecord(code, filters.join(', '), selected, true, '', false);
+                await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, true, '', false);
                 return;
             }
             const refactoredCode = getRefactoredCode(editor, newText, selection);
@@ -80,7 +76,7 @@ export async function refactor(filters: string[]) {
             await showDiff(editor.document.uri, uri);
             const accepetedChanges: boolean = await showQuickPick(editor, newText, selection);
 
-            await dbManager!.insertRecord(code, filters.join(', '), selected, false, newText, accepetedChanges);
+            await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, false, newText, accepetedChanges);
         }
     );
 }

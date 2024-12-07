@@ -6,17 +6,15 @@ import * as Refactor from './refactor/refactor';
 import { TreeItem } from 'vscode';
 import { MyWebviewViewProvider } from './components/myWebviewViewProvider';
 import { mySettings } from './components/settings';
-import { myDatabaseManager } from './components/databaseManager';
+import * as db from './components/databaseManager';
 
-let dbManager: myDatabaseManager | undefined = undefined;
 
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
 export function activate(context: vscode.ExtensionContext) {
 	// Initialize the database manager
-	dbManager = new myDatabaseManager(context);
-	dbManager.initialize();
-	Refactor.setup(dbManager);
+	db.setup(context);
+	db.getDatabaseManager().initialize();
 
 	// Use the console to output diagnostic information (console.log) and errors (console.error)
 	// This line of code will only be executed once when your extension is activated
@@ -45,7 +43,7 @@ export function activate(context: vscode.ExtensionContext) {
 
 	// Register the history command
 	const historyCommand = vscode.commands.registerCommand('whattheduck.history', () => {
-		dbManager!.createHistoryWebview();
+		db.getDatabaseManager().createHistoryWebview();
 	});
 	context.subscriptions.push(historyCommand);
 	
@@ -60,5 +58,5 @@ export function activate(context: vscode.ExtensionContext) {
 
 // This method is called when your extension is deactivated
 export function deactivate() {
-	dbManager!.close();
+	db.getDatabaseManager().close();
 }

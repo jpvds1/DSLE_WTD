@@ -8,11 +8,11 @@ import * as vscode from "vscode";
 interface HistoryRecord {
   id?: number;
   timestamp?: string;
-  originalCode: string;
+  original_code: string;
   filters: string;
   selected: boolean;
   error: boolean;
-  refactoredCode: string;
+  refactored_code: string;
   accepted: boolean;
 }
 
@@ -28,53 +28,61 @@ export class myDatabaseManager {
 
   // Initialize the database and create the table
   public async initialize(): Promise<void> {
-    const dbDir = path.dirname(this.dbPath);
-    if (!fs.existsSync(dbDir)) {
-      fs.mkdirSync(dbDir, { recursive: true });
+    try {
+      const dbDir = path.dirname(this.dbPath);
+      if (!fs.existsSync(dbDir)) {
+        fs.mkdirSync(dbDir, { recursive: true });
+      }
+
+      this.db = await open({
+        filename: this.dbPath,
+        driver: sqlite3.Database
+      });
+
+      await this.createTable();
+    } catch (err) {
+      vscode.window.showErrorMessage("Error during database initialization:" + err);
+      throw err;
     }
-
-    this.db = await open({
-      filename: this.dbPath,
-      driver: sqlite3.Database
-    });
-
-    await this.createTable();
   }
 
   // Create the history table
   private async createTable(): Promise<void> {
     const query = `
-      CREATE TABLE IF NOT EXISTS history (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
-        original_code TEXT NOT NULL,
-        filters TEXT NOT NULL,
-        selected BOOLEAN NOT NULL,
-        error BOOLEAN NOT NULL,
-        refactored_code TEXT NOT NULL,
-        accepted BOOLEAN NOT NULL
-      )
-    `;
-
+        CREATE TABLE IF NOT EXISTS history (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+          original_code TEXT NOT NULL,
+          filters TEXT NOT NULL,
+          selected BOOLEAN NOT NULL,
+          error BOOLEAN NOT NULL,
+          refactored_code TEXT NOT NULL,
+          accepted BOOLEAN NOT NULL
+        )
+      `;
     await this.db.exec(query);
   }
 
   // Insert a record into the history table
-  public async insertRecord(originalCode: string, filters: string, selected: boolean, error: boolean, refactoredCode: string, accepted: boolean): Promise<void> {
-    const query = `
-      INSERT INTO history (original_code, filters, selected, error, refactored_code, accepted)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `;
-
-    await this.db.run(
-      query,
-      originalCode,
-      filters,
-      selected,
-      error,
-      refactoredCode,
-      accepted
-    );
+  public async insertRecord(original_code: string, filters: string, selected: boolean, error: boolean, refactored_code: string, accepted: boolean): Promise<void> {
+    try {
+      const query = `
+        INSERT INTO history (original_code, filters, selected, error, refactored_code, accepted)
+        VALUES (?, ?, ?, ?, ?, ?)
+      `;
+      await this.db.run(
+        query,
+        original_code,
+        filters,
+        selected,
+        error,
+        refactored_code,
+        accepted
+      );
+    } catch (err) {
+      vscode.window.showErrorMessage("Error inserting record:" + err);
+      throw err; // Re-throw the error for debugging purposes
+    }
   }
 
   // Get all records from the history table
@@ -92,7 +100,7 @@ export class myDatabaseManager {
 
     if (records.length === 0) {
       const row = "<tr><td colspan='8'>No records found</td></tr>";
-      htmlContent = htmlContent.replace('{{records}}', row);
+      htmlContent = htmlContent.replace('{{history}}', row);
       return htmlContent;
     }
 
@@ -105,13 +113,13 @@ export class myDatabaseManager {
           <td>
             <details>
               <summary>Original Code</summary>
-              <code>${record.originalCode}</code>
+              <code>${record.original_code}</code>
             </details>    
           </td>
           <td>
             <details>
               <summary>Refactored Code</summary>
-              <code>${record.refactoredCode}</code>
+              <code>${record.refactored_code}</code>
             </details>    
           </td>
           <td>
@@ -167,4 +175,20 @@ export class myDatabaseManager {
   public async close(): Promise<void> {
     await this.db.close();
   }
+}
+
+export let dbManager: myDatabaseManager | undefined = undefined;
+
+export async function setup(context: vscode.ExtensionContext): Promise<void> {
+  dbManager = new myDatabaseManager(context);
+  await dbManager.initialize(); // Wait for initialization to complete
+}
+
+
+export function getDatabaseManager(): myDatabaseManager {
+  if (!dbManager) {
+    throw new Error('Database manager not initialized');
+  }
+
+  return dbManager;
 }
