@@ -2,14 +2,21 @@
 // Import the module and reference it with the alias vscode in your code below
 import { json } from 'stream/consumers';
 import * as vscode from 'vscode';
-import { refactor } from './refactor/refactor';
+import * as Refactor from './refactor/refactor';
 import { TreeItem } from 'vscode';
 import { MyWebviewViewProvider } from './components/myWebviewViewProvider';
 import { mySettings } from './components/settings';
+import { myDatabaseManager } from './components/databaseManager';
+
+let dbManager: myDatabaseManager | undefined = undefined;
 
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
 export function activate(context: vscode.ExtensionContext) {
+	// Initialize the database manager
+	dbManager = new myDatabaseManager(context);
+	dbManager.initialize();
+	Refactor.setup(dbManager);
 
 	// Use the console to output diagnostic information (console.log) and errors (console.error)
 	// This line of code will only be executed once when your extension is activated
@@ -33,7 +40,7 @@ export function activate(context: vscode.ExtensionContext) {
 	context.subscriptions.push(settingsCommand);
 
 	// Register the renameAllVariables command
-	const refactorCommand = vscode.commands.registerCommand('whattheduck.refactor', refactor);
+	const refactorCommand = vscode.commands.registerCommand('whattheduck.refactor', Refactor.refactor);
 	context.subscriptions.push(refactorCommand);
 	
 
@@ -46,4 +53,6 @@ export function activate(context: vscode.ExtensionContext) {
 }
 
 // This method is called when your extension is deactivated
-export function deactivate() {}
+export function deactivate() {
+	dbManager!.close();
+}

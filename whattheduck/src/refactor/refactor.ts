@@ -1,5 +1,12 @@
 import * as vscode from 'vscode';
 import { MyProvider } from './provider';
+import { myDatabaseManager } from '../components/databaseManager';
+
+let dbManager: myDatabaseManager | undefined;
+
+export function setup(db: myDatabaseManager): void {
+    dbManager = db;
+}
 
 export async function refactor(filters: string[]) {
     if (filters.length === 0) {
