@@ -42,6 +42,12 @@ export function activate(context: vscode.ExtensionContext) {
 	// Register the renameAllVariables command
 	const refactorCommand = vscode.commands.registerCommand('whattheduck.refactor', Refactor.refactor);
 	context.subscriptions.push(refactorCommand);
+
+	// Register the history command
+	const historyCommand = vscode.commands.registerCommand('whattheduck.history', () => {
+		dbManager!.createHistoryWebview();
+	});
+	context.subscriptions.push(historyCommand);
 	
 
 	// Register the webview provider

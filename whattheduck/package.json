@@ -26,6 +26,10 @@
             {
                 "command": "whattheduck.settings",
                 "title": "WhatTheDuck Extension Settings"
+            },
+            {
+                "command": "whattheduck.history",
+                "title": "WhatTheDuck Refactor History"
             }
         ],
         "viewsContainers": {
