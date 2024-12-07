@@ -81,7 +81,7 @@ export class myDatabaseManager {
       );
     } catch (err) {
       vscode.window.showErrorMessage("Error inserting record:" + err);
-      throw err; // Re-throw the error for debugging purposes
+      throw err;
     }
   }
 
@@ -91,7 +91,7 @@ export class myDatabaseManager {
     return await this.db.all<HistoryRecord[]>(query);
   }
 
-  // Replace the {{records}} placeholder in the HTML content with the records
+  // Replace the {{history}} placeholder in the HTML content with the records
   public async getRecordsHTML(): Promise<string> {
     const records = await this.getAllRecords();
 
@@ -171,20 +171,22 @@ export class myDatabaseManager {
     }
   }
 
-  // Get a record by ID
+  // Close the database connection
   public async close(): Promise<void> {
     await this.db.close();
   }
 }
 
+// Database manager instance shared across the extension
 export let dbManager: myDatabaseManager | undefined = undefined;
 
+// Initialize the database manager
 export async function setup(context: vscode.ExtensionContext): Promise<void> {
   dbManager = new myDatabaseManager(context);
-  await dbManager.initialize(); // Wait for initialization to complete
+  await dbManager.initialize();
 }
 
-
+// database getter
 export function getDatabaseManager(): myDatabaseManager {
   if (!dbManager) {
     throw new Error('Database manager not initialized');
