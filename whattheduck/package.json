@@ -22,6 +22,10 @@
             {
                 "command": "whattheduck.helloWorld",
                 "title": "Hello World"
+            },
+            {
+                "command": "whattheduck.settings",
+                "title": "WhatTheDuck Extension Settings"
             }
         ],
         "viewsContainers": {
