@@ -38,8 +38,6 @@ export class myDatabaseManager {
     });
 
     await this.createTable();
-
-    vscode.window.showInformationMessage("Database initialized.");
   }
 
   // Create the history table
@@ -61,7 +59,7 @@ export class myDatabaseManager {
   }
 
   // Insert a record into the history table
-  public async insertRecord(record: HistoryRecord): Promise<void> {
+  public async insertRecord(originalCode: string, filters: string, selected: boolean, error: boolean, refactoredCode: string, accepted: boolean): Promise<void> {
     const query = `
       INSERT INTO history (original_code, filters, selected, error, refactored_code, accepted)
       VALUES (?, ?, ?, ?, ?, ?)
@@ -69,12 +67,12 @@ export class myDatabaseManager {
 
     await this.db.run(
       query,
-      record.originalCode,
-      record.filters,
-      record.selected,
-      record.error,
-      record.refactoredCode,
-      record.accepted
+      originalCode,
+      filters,
+      selected,
+      error,
+      refactoredCode,
+      accepted
     );
   }
 

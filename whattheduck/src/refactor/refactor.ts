@@ -24,6 +24,7 @@ export async function refactor(filters: string[]) {
     const document = editor.document;
     let code = "";
     let selection = null;
+    let selected = false;
 
     // Get the selected text or the entire document
     if (editor.selection.isEmpty) {
@@ -31,6 +32,7 @@ export async function refactor(filters: string[]) {
     } else {
         code = document.getText(editor.selection);
         selection = editor.selection;
+        selected = true;
     }
 
 
@@ -55,11 +57,13 @@ export async function refactor(filters: string[]) {
                 newText = await fetchRefactorResponse(code, filters);
             } catch (error) {
                 vscode.window.showErrorMessage('An error occurred while fetching response.');
+                await dbManager!.insertRecord(code, filters.join(', '), selected, true, '', false);
                 return;
             }
-            
+
             if (newText === null) {
                 vscode.window.showErrorMessage('Failed to refactor code.');
+                await dbManager!.insertRecord(code, filters.join(', '), selected, true, '', false);
                 return;
             }
             const refactoredCode = getRefactoredCode(editor, newText, selection);
@@ -72,9 +76,11 @@ export async function refactor(filters: string[]) {
 
             provider.updateContent(uri, refactoredCode);
 
-            
+
             await showDiff(editor.document.uri, uri);
-            await showQuickPick(editor, newText, selection);
+            const accepetedChanges: boolean = await showQuickPick(editor, newText, selection);
+
+            await dbManager!.insertRecord(code, filters.join(', '), selected, false, newText, accepetedChanges);
         }
     );
 }
@@ -115,10 +121,10 @@ function getRefactoredCode(editor: vscode.TextEditor, newText: string, selection
         const fullText = document.getText();
         const startOffset = document.offsetAt(selection.start);
         const endOffset = document.offsetAt(selection.end);
-        
+
         return fullText.slice(0, startOffset) + newText + fullText.slice(endOffset);
-    } 
-    
+    }
+
     return newText;
 }
 
@@ -132,31 +138,33 @@ async function showDiff(originalUri: vscode.Uri, refactorUri: vscode.Uri) {
 }
 
 
-async function showQuickPick(editor: vscode.TextEditor, newText: string, selection: vscode.Selection | null) {
-    const quickPick = vscode.window.showQuickPick(['Accept', 'Reject'], {
+async function showQuickPick(editor: vscode.TextEditor, newText: string, selection: vscode.Selection | null): Promise<boolean> {
+    const value = await vscode.window.showQuickPick(['Accept', 'Reject'], {
         placeHolder: 'Do you want to accept the changes?',
     });
 
-    quickPick.then(async (value) => {
-        vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+    vscode.commands.executeCommand('workbench.action.closeActiveEditor');
 
-        if (value === 'Accept') {
-            const document = await vscode.workspace.openTextDocument(editor.document.uri);
-            const edit = await vscode.window.showTextDocument(document, { preview: false });
+    if (value === 'Accept') {
+        const document = await vscode.workspace.openTextDocument(editor.document.uri);
+        const edit = await vscode.window.showTextDocument(document, { preview: false });
 
-            await edit.edit((editBuilder) => {
-                if (selection) {
-                    // Replace only the selected text
-                    editBuilder.replace(selection, newText);
-                } else {
-                    // Replace the entire document
-                    const fullRange = new vscode.Range(
-                        document.positionAt(0),
-                        document.positionAt(document.getText().length)
-                    );
-                    editBuilder.replace(fullRange, newText);
-                }
-            });
-        }
-    });
+        await edit.edit((editBuilder) => {
+            if (selection) {
+                // Replace only the selected text
+                editBuilder.replace(selection, newText);
+            } else {
+                // Replace the entire document
+                const fullRange = new vscode.Range(
+                    document.positionAt(0),
+                    document.positionAt(document.getText().length)
+                );
+                editBuilder.replace(fullRange, newText);
+            }
+        });
+
+        return true;
+    }
+
+    return false;
 }
