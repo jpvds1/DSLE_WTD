@@ -91,6 +91,19 @@ export class myDatabaseManager {
     return await this.db.all<HistoryRecord[]>(query);
   }
 
+  // Helper function to escape HTML special characters
+  private escapeHtml(text: string): string {
+    return text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;")
+      .replace(/\n/g, "<br>")
+      .replace(/\t/g, "&nbsp;&nbsp;&nbsp;&nbsp;")
+      .replace(/ /g, "&nbsp;");
+  }
+
   // Replace the {{history}} placeholder in the HTML content with the records
   public async getRecordsHTML(): Promise<string> {
     const records = await this.getAllRecords();
@@ -113,13 +126,13 @@ export class myDatabaseManager {
           <td>
             <details>
               <summary>Original Code</summary>
-              <code>${record.original_code}</code>
+              <code>${this.escapeHtml(record.original_code)}</code>
             </details>    
           </td>
           <td>
             <details>
               <summary>Refactored Code</summary>
-              <code>${record.refactored_code}</code>
+              <code>${this.escapeHtml(record.refactored_code)}</code>
             </details>    
           </td>
           <td>
