@@ -18,10 +18,6 @@ export async function refactor(filters: string[]) {
     const document = editor.document;
     const code = document.getText();
 
-    await getRefactorResponse(code, filters, editor);
-}
-
-async function getRefactorResponse(code: string, filters: string[], editor: vscode.TextEditor) {
     await vscode.window.withProgress(
         {
             location: vscode.ProgressLocation.Notification,
@@ -118,10 +114,70 @@ async function showQuickPick(editor: vscode.TextEditor, newText: string, filters
             });
         }
         else if (value === 'Re-generate') {
-            const document = await vscode.workspace.openTextDocument(editor.document.uri);
-            const code = document.getText();
-
-            await getRefactorResponse(code, filters, editor);
+            await regenerate(editor, filters);
         }
     });
+}
+
+export async function regenerate(editor: vscode.TextEditor, filters: string[]) {
+    
+    const document = await vscode.workspace.openTextDocument(editor.document.uri);
+    const code = document.getText();
+
+    const newDocument = editor.document;
+    const refactoredCode = newDocument.getText();
+
+    await vscode.window.withProgress(
+        {
+            location: vscode.ProgressLocation.Notification,
+            title: getProgressMessage(),
+            cancellable: false
+        },
+        async () => {
+            let newText: string | null = null;
+            try {
+                newText = await fetchRegenerateResponse(code, refactoredCode, filters);
+            } catch (error) {
+                vscode.window.showErrorMessage('An error occurred while fetching response.');
+                return;
+            }
+            
+            if (!newText) {
+                vscode.window.showErrorMessage('No response from backend.');
+                return;
+            }
+
+            const provider = new MyProvider();
+            vscode.workspace.registerTextDocumentContentProvider('regenerate', provider);
+
+            const language = editor.document.uri.path.split('.').pop();
+            const uri = vscode.Uri.parse(`refactor://authority/newrefactor.${language}`);
+            provider.updateContent(uri, newText);
+
+            await showDiff(editor.document.uri, uri);
+            await showQuickPick(editor, newText, filters);
+        }
+    );
+}
+
+async function fetchRegenerateResponse(code: string, refactoredCode: string, filters: string[]): Promise<string | null> {
+    const response = await fetch('http://localhost:3200/regenerate', {
+        method: 'POST',
+        body: JSON.stringify({ code: code, refactoredCode: refactoredCode, filters: filters }),
+        headers: { 'Content-Type': 'application/json' },
+    });
+
+    if (!response.ok) {
+        throw new Error(`Backend returned error: ${response.statusText}`);
+    }
+
+    const result: any = await response.json();
+    if (!result.response) {
+        return null;
+    }
+
+    let newText = result.response;
+    newText = newText.split("```")[1];
+    newText = newText.split("\n").slice(1).join("\n");
+    return newText;
 }
