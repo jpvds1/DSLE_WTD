@@ -5,6 +5,7 @@ import * as vscode from 'vscode';
 import { refactor } from './refactor/refactor';
 import { TreeItem } from 'vscode';
 import { MyWebviewViewProvider } from './components/myWebviewViewProvider';
+import { mySettings } from './components/settings';
 
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
@@ -25,12 +26,19 @@ export function activate(context: vscode.ExtensionContext) {
 
 	context.subscriptions.push(disposable);
 
+	const settings = new mySettings(context);
+	const settingsCommand = vscode.commands.registerCommand('whattheduck.settings', () => {
+		settings.createSettingsWebview();
+	});
+	context.subscriptions.push(settingsCommand);
+
 	// Register the renameAllVariables command
 	const refactorCommand = vscode.commands.registerCommand('whattheduck.refactor', refactor);
 	context.subscriptions.push(refactorCommand);
+	
 
 	// Register the webview provider
-    const webviewProvider = new MyWebviewViewProvider(context.extensionUri);
+    const webviewProvider = new MyWebviewViewProvider(context);
     context.subscriptions.push(
         vscode.window.registerWebviewViewProvider(MyWebviewViewProvider.viewType, webviewProvider)
     );	
