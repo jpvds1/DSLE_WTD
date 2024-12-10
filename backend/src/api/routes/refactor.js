@@ -50,6 +50,9 @@ export default (app) => {
         if (filters.includes('analyseSpaceComplexity')) {
             prompt += `Analyse the space complexity of the code, providing in a comment its Big O notation and, if it can be improved, provide a refactored version of the code, with a better space complexity and reasoning, in a comment.\n`;
         }
+        if (filters.includes('analyseSecurityVulnerabilities')) {
+            prompt += `Analyse the code for security vulnerabilities, providing in a comment any vulnerabilities found and how to fix them.\n`;
+        }
 
         prompt += `Here is the code:\n${code}`;
 
