@@ -62,7 +62,6 @@ export async function refactor(filters: string[]) {
             const uri = vscode.Uri.parse(`refactor://authority/refactor.${language}`);
 
             provider.updateContent(uri, refactoredCode);
-
             
             await showDiff(editor.document.uri, uri);
             await showQuickPick(editor, newText, selection);
@@ -82,11 +81,15 @@ async function fetchRefactorResponse(code: string, language: string, filters: st
     }
 
     const result: any = await response.json();
+    console.log(result);
     if (!result.response) {
         return null;
     }
 
+    console.log("Before new text: ", result.response);
+
     let newText = result.response;
+    console.log("Before if block")
     if (!filters.includes('analyseTimeComplexity') && !filters.includes('analyseSpaceComplexity')) {
         newText = newText.split("```")[1];
         newText = newText.split("\n").slice(1).join("\n");
@@ -94,6 +97,8 @@ async function fetchRefactorResponse(code: string, language: string, filters: st
     else {
         newText = newText.replace("```java", '').replace("```", '');
     }
+
+    console.log(newText)
 
     return newText;
 }
