@@ -55,9 +55,6 @@ export default (app) => {
         }
 
         prompt += `Here is the code:\n${code}`;
-
-        console.log(prompt);
-
         const aiResponse = await model.process(prompt);
 
         return res.json({
