@@ -26,6 +26,10 @@
             {
                 "command": "whattheduck.settings",
                 "title": "WhatTheDuck Extension Settings"
+            },
+            {
+                "command": "whattheduck.history",
+                "title": "WhatTheDuck Refactor History"
             }
         ],
         "viewsContainers": {
@@ -56,6 +60,7 @@
         "test": "vscode-test"
     },
     "devDependencies": {
+        "@types/better-sqlite3": "^7.6.12",
         "@types/mocha": "^10.0.8",
         "@types/node": "20.x",
         "@types/vscode": "^1.94.0",
@@ -69,6 +74,9 @@
     },
     "dependencies": {
         "axios": "^1.7.7",
-        "fast-xml-parser": "^4.5.0"
+        "better-sqlite3": "^11.6.0",
+        "fast-xml-parser": "^4.5.0",
+        "sqlite": "^5.1.1",
+        "sqlite3": "^5.1.7"
     }
 }
