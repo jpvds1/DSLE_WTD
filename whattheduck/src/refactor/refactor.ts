@@ -137,11 +137,17 @@ export async function refactor(filters: string[]) {
             vscode.window.showErrorMessage(
               "An error occurred while fetching response."
             );
+            await db
+            .getDatabaseManager()
+            .insertRecord(code, filters.join(", "), false, true, "", false);
             return;
           }
 
-          if (!newText) {
-            vscode.window.showErrorMessage("No response from backend.");
+          if (newText === null) {
+            vscode.window.showErrorMessage("Failed to refactor code.");
+            await db
+              .getDatabaseManager()
+              .insertRecord(code, filters.join(", "), false, true, "", false);
             return;
           }
 
@@ -163,7 +169,23 @@ export async function refactor(filters: string[]) {
         }
 
         await showMultipleDiffs(changes);
-        await showQuickPickMultiple(changes);
+        const acceptedChanges:boolean = await showQuickPickMultiple(changes);
+
+        for (const change of changes) {
+            const code = (await vscode.workspace.openTextDocument(change.originalUri)).getText();
+            const newText = (await vscode.workspace.openTextDocument(change.refactorUri)).getText();
+            await db
+                .getDatabaseManager()
+                .insertRecord(
+                    code,
+                    filters.join(", "),
+                    false,
+                    false,
+                    newText,
+                    acceptedChanges
+                );
+        }
+
       }
     );
   }
@@ -171,11 +193,12 @@ export async function refactor(filters: string[]) {
 
 async function showQuickPickMultiple(
   changes: { originalUri: vscode.Uri; refactorUri: vscode.Uri }[]
-) {
+): Promise<boolean> {
   const quickPick = vscode.window.showQuickPick(["Accept All", "Reject All"], {
     placeHolder: "Do you want to accept all the changes?",
   });
 
+  let pick = false;
   quickPick.then(async (value) => {
     const editorGroups = vscode.window.tabGroups.all;
 
@@ -196,8 +219,10 @@ async function showQuickPickMultiple(
           editBuilder.replace(fullRange, document.getText());
         });
       }
+      pick = true;
     }
   });
+  return pick;
 }
 async function showMultipleDiffs(
   diffs: { originalUri: vscode.Uri; refactorUri: vscode.Uri }[]
