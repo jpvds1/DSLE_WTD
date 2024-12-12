@@ -6,7 +6,7 @@ export default (app) => {
     app.post('/regenerate', async (req, res) => {
         const { code, refactoredCode, filters } = req.body;
 
-        let prompt = `In the following code, I asked you to perform the following tasks. Ensure that the refactoring preserves functionality and adheres to standard naming conventions. Provide only the updated code, without any additional comments, explanations, or formatting.\n`;
+        let prompt = `Refactor the following code based on the specified tasks. Ensure that the refactoring adheres to the given requirements and maintains functionality. Provide only the updated code, without additional comments, explanations, or formatting.`;
 
         if (filters.includes('renameVariables')) {
             prompt += `Rename all variables to reflect their values.\n`;
@@ -45,11 +45,11 @@ export default (app) => {
             prompt += `Replace nested conditionals with guard clauses. Convert the nested conditional into a guard clause.\n`;
         }
 
-        prompt += `Here is the code:\n${code}\n\n`;
-        
-        prompt += `Here is the refactored code you gave me:\n${refactoredCode}\n\n`;
+        prompt += `\n### Input Code\n\n${code}\n`;
 
-        prompt += `Give me a different refactored code from the one you previously gave me that satisfies the same requirements.`;
+        prompt += `\n### Refactored Code (Previous Attempt)\n\n${refactoredCode}\n`;
+
+        prompt += `\n### New Requirement\n\nGenerate a different refactored version of the code that satisfies the same tasks as listed above.`;
 
         const aiResponse = await model.process(prompt);
 

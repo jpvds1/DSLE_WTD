@@ -151,7 +151,7 @@ export async function regenerate(editor: vscode.TextEditor, filters: string[]) {
             vscode.workspace.registerTextDocumentContentProvider('regenerate', provider);
 
             const language = editor.document.uri.path.split('.').pop();
-            const uri = vscode.Uri.parse(`refactor://authority/newrefactor.${language}`);
+            const uri = vscode.Uri.parse(`regenerate://authority/regenerate.${language}`);
             provider.updateContent(uri, newText);
 
             await showDiff(editor.document.uri, uri);
