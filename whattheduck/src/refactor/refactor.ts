@@ -97,7 +97,10 @@ async function fetchRefactorResponse(code: string, language: string, filters: st
 
     let newText = result.response;
     if (!filters.includes('analyseTimeComplexity') && !filters.includes('analyseSpaceComplexity')) {
-        newText = newText.split("```")[1];
+        if(newText.includes("```")) {
+            newText = newText.split("```")[1];
+        }
+
         newText = newText.split("\n").slice(1).join("\n");
     }
     else {
