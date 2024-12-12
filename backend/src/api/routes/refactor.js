@@ -50,9 +50,11 @@ export default (app) => {
         if (filters.includes('analyseSpaceComplexity')) {
             prompt += `Analyse the space complexity of the code, providing in a comment its Big O notation and, if it can be improved, provide a refactored version of the code, with a better space complexity and reasoning, in a comment.\n`;
         }
+        if (filters.includes('removeComments')) {
+            prompt += `Remove all comments that do not contain the keywords TODO or FIXME.\n`;
+        }
 
         prompt += `Here is the code:\n${code}`;
-
         const aiResponse = await model.process(prompt);
 
         return res.json({

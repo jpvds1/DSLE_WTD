@@ -70,7 +70,6 @@ export async function refactor(filters: string[]) {
 
             provider.updateContent(uri, refactoredCode);
 
-
             await showDiff(editor.document.uri, uri);
             const accepetedChanges: boolean = await showQuickPick(editor, newText, selection);
 
