@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { MyProvider } from './provider';
-import { get } from 'axios';
+import * as db from '../components/databaseManager';
+
 
 export async function refactor(filters: string[]) {
     if (filters.length === 0) {
@@ -16,7 +17,19 @@ export async function refactor(filters: string[]) {
     }
 
     const document = editor.document;
-    const code = document.getText();
+    let code = "";
+    let selection = null;
+    let selected = false;
+
+    // Get the selected text or the entire document
+    if (editor.selection.isEmpty) {
+        code = document.getText();
+    } else {
+        code = document.getText(editor.selection);
+        selection = editor.selection;
+        selected = true;
+    }
+    const language = editor.document.uri.path.split('.').pop() || 'txt';
 
     await vscode.window.withProgress(
         {
@@ -27,26 +40,30 @@ export async function refactor(filters: string[]) {
         async () => {
             let newText: string | null = null;
             try {
-                newText = await fetchRefactorResponse(code, filters);
+                newText = await fetchRefactorResponse(code, language, filters);
             } catch (error) {
                 vscode.window.showErrorMessage('An error occurred while fetching response.');
+                await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, true, '', false);
                 return;
             }
-            
-            if (!newText) {
-                vscode.window.showErrorMessage('No response from backend.');
+
+            if (newText === null) {
+                vscode.window.showErrorMessage('Failed to refactor code.');
+                await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, true, '', false);
                 return;
             }
+            const refactoredCode = getRefactoredCode(editor, newText, selection);
 
             const provider = new MyProvider();
             vscode.workspace.registerTextDocumentContentProvider('refactor', provider);
 
-            const language = editor.document.uri.path.split('.').pop();
             const uri = vscode.Uri.parse(`refactor://authority/refactor.${language}`);
-            provider.updateContent(uri, newText);
+
+            provider.updateContent(uri, refactoredCode);
 
             await showDiff(editor.document.uri, uri);
-            await showQuickPick(editor, newText, filters);
+            const accepetedChanges: boolean = await showQuickPick(editor, newText, filters, selection);
+            await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, false, newText, accepetedChanges);
         }
     );
 }
@@ -62,10 +79,10 @@ function getProgressMessage() {
     return progressMsgs[Math.floor(Math.random() * progressMsgs.length)];
 }
 
-async function fetchRefactorResponse(code: string, filters: string[]): Promise<string | null> {
+async function fetchRefactorResponse(code: string, language: string, filters: string[]): Promise<string | null> {
     const response = await fetch('http://localhost:3200/refactor', {
         method: 'POST',
-        body: JSON.stringify({ code: code, filters: filters }),
+        body: JSON.stringify({ code: code, language: language, filters: filters }),
         headers: { 'Content-Type': 'application/json' },
     });
 
@@ -79,8 +96,28 @@ async function fetchRefactorResponse(code: string, filters: string[]): Promise<s
     }
 
     let newText = result.response;
-    newText = newText.split("```")[1];
-    newText = newText.split("\n").slice(1).join("\n");
+    if (!filters.includes('analyseTimeComplexity') && !filters.includes('analyseSpaceComplexity')) {
+        newText = newText.split("```")[1];
+        newText = newText.split("\n").slice(1).join("\n");
+    }
+    else {
+        newText = newText.replace("```java", '').replace("```", '');
+    }
+
+    return newText;
+}
+
+function getRefactoredCode(editor: vscode.TextEditor, newText: string, selection: vscode.Selection | null) {
+    const document = editor.document;
+
+    if (selection) {
+        const fullText = document.getText();
+        const startOffset = document.offsetAt(selection.start);
+        const endOffset = document.offsetAt(selection.end);
+
+        return fullText.slice(0, startOffset) + newText + fullText.slice(endOffset);
+    }
+
     return newText;
 }
 
@@ -93,39 +130,64 @@ async function showDiff(originalUri: vscode.Uri, refactorUri: vscode.Uri) {
     );
 }
 
-async function showQuickPick(editor: vscode.TextEditor, newText: string, filters: string[]) {
-    const quickPick = vscode.window.showQuickPick(['Accept', 'Reject', 'Re-generate'], {
-        placeHolder: 'What do you want to do?',
+async function showQuickPick(editor: vscode.TextEditor, newText: string, filters: string[], selection: vscode.Selection | null): Promise<boolean> {
+    const value = await vscode.window.showQuickPick(['Accept', 'Reject'], {
+        placeHolder: 'Do you want to accept the changes?',
     });
 
-    quickPick.then(async (value) => {
-        vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+    vscode.commands.executeCommand('workbench.action.closeActiveEditor');
 
-        if (value === 'Accept') {
-            const document = await vscode.workspace.openTextDocument(editor.document.uri);
-            const edit = await vscode.window.showTextDocument(document, { preview: false });
+    if (value === 'Accept') {
+        const document = await vscode.workspace.openTextDocument(editor.document.uri);
+        const edit = await vscode.window.showTextDocument(document, { preview: false });
 
-            await edit.edit((editBuilder) => {
+        await edit.edit((editBuilder) => {
+            if (selection) {
+                // Replace only the selected text
+                editBuilder.replace(selection, newText);
+            } else {
+                // Replace the entire document
                 const fullRange = new vscode.Range(
                     document.positionAt(0),
                     document.positionAt(document.getText().length)
                 );
                 editBuilder.replace(fullRange, newText);
-            });
-        }
-        else if (value === 'Re-generate') {
-            await regenerate(editor, filters);
-        }
-    });
+            }
+        });
+
+        return true;
+    }
+    else if (value === 'Re-generate') {
+        await regenerate(editor, newText, filters, selection);
+
+        // TODO FIX RETURN
+    }
+
+    return false;
 }
 
-export async function regenerate(editor: vscode.TextEditor, filters: string[]) {
+export async function regenerate(editor: vscode.TextEditor, newText: string, filters: string[], selection: vscode.Selection | null) {
     
     const document = await vscode.workspace.openTextDocument(editor.document.uri);
-    const code = document.getText();
-
     const newDocument = editor.document;
-    const refactoredCode = newDocument.getText();
+
+    let code = "";
+    let refactoredCode = "";
+    let selected = false;
+
+    if (selection) {
+        code = document.getText(selection);
+        refactoredCode = newText;
+        selected = true;
+    } else {
+        code = document.getText();
+        refactoredCode = newDocument.getText();
+
+        if (refactoredCode === code) {
+            console.log("EQUAL")
+        }
+        else console.log("DIFF")
+    }
 
     await vscode.window.withProgress(
         {
@@ -139,24 +201,29 @@ export async function regenerate(editor: vscode.TextEditor, filters: string[]) {
                 newText = await fetchRegenerateResponse(code, refactoredCode, filters);
             } catch (error) {
                 vscode.window.showErrorMessage('An error occurred while fetching response.');
+                await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, true, '', false);
                 return;
             }
             
-            if (!newText) {
-                vscode.window.showErrorMessage('No response from backend.');
+            if (newText === null) {
+                vscode.window.showErrorMessage('Failed to refactor code.');
+                await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, true, '', false);
                 return;
             }
+
+            const newRefactoredCode = getRefactoredCode(editor, newText, selection);
 
             const provider = new MyProvider();
             vscode.workspace.registerTextDocumentContentProvider('regenerate', provider);
 
             const language = editor.document.uri.path.split('.').pop();
             const uri = vscode.Uri.parse(`regenerate://authority/regenerate.${language}`);
-            provider.updateContent(uri, newText);
+            provider.updateContent(uri, newRefactoredCode);
 
             await showDiff(editor.document.uri, uri);
-            await showQuickPick(editor, newText, filters);
-        }
+            const accepetedChanges: boolean = await showQuickPick(editor, newText, filters, selection);
+            await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, false, newText, accepetedChanges);
+        }       
     );
 }
 

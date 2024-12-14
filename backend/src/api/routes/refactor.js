@@ -4,8 +4,9 @@ const model = new GeminiModel();
 
 export default (app) => {
     app.post('/refactor', async (req, res) => {
-        const { code, filters } = req.body;
-        let prompt = `In the following code, perform the following tasks. Ensure that the refactoring preserves functionality and adheres to standard naming conventions. Provide only the updated code, without any additional comments, explanations, or formatting.\n`;
+        const { code, language, filters } = req.body;
+        
+        let prompt = `In the following code from a test.${language} file, perform the following tasks. Ensure that the refactoring preserves functionality and adheres to standard language conventions, namely: comment conventions, naming conventions, line length conventions and indent style conventions. Provide only the updated code, without any additional comments, explanations, or formatting. Do not remove any comments from the code unless prompted otherwise.\n`;
 
         if (filters.includes('renameVariables')) {
             prompt += `Rename all variables to reflect their values.\n`;
@@ -43,9 +44,17 @@ export default (app) => {
         if (filters.includes('replaceNestedConditionals')) {
             prompt += `Replace nested conditionals with guard clauses. Convert the nested conditional into a guard clause.\n`;
         }
+        if (filters.includes('analyseTimeComplexity')) {
+            prompt += `Analyse the time complexity of the code, provding in a comment its Big O notation and, if it can be improved, provide a refactored version of the code, with a better time complexity and reasoning, in a comment.\n`;
+        }
+        if (filters.includes('analyseSpaceComplexity')) {
+            prompt += `Analyse the space complexity of the code, providing in a comment its Big O notation and, if it can be improved, provide a refactored version of the code, with a better space complexity and reasoning, in a comment.\n`;
+        }
+        if (filters.includes('removeComments')) {
+            prompt += `Remove all comments that do not contain the keywords TODO or FIXME.\n`;
+        }
 
         prompt += `Here is the code:\n${code}`;
-
         const aiResponse = await model.process(prompt);
 
         return res.json({
