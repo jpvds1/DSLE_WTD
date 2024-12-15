@@ -4,10 +4,10 @@ const model = new GeminiModel();
 
 export default (app) => {
     app.post('/regenerate', async (req, res) => {
-        const { code, refactoredCode, filters } = req.body;
+        const { code, language, refactoredCode, filters } = req.body;
 
-        let prompt = `Refactor the following code based on the specified tasks. Ensure that the refactoring adheres to the given requirements and maintains functionality. Provide only the updated code, without additional comments, explanations, or formatting.`;
-
+        let prompt = `Refactor the following code from a test.${language} file, based on the specified tasks. Ensure that the refactoring adheres to the given requirements, maintains functionality and adheres to standard language conventions, namely: comment conventions, naming conventions, line length conventions and indent style conventions. Provide only the updated code, without additional comments, explanations, or formatting. Do not remove any comments from the code unless prompted otherwise.`;
+        
         if (filters.includes('renameVariables')) {
             prompt += `Rename all variables to reflect their values.\n`;
         }

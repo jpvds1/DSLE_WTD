@@ -52,20 +52,26 @@ export async function refactor(filters: string[]) {
                 await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, true, '', false);
                 return;
             }
-            const refactoredCode = getRefactoredCode(editor, newText, selection);
+            return newText;
 
+        }).then(async (newText) => {
+            if (!newText) {
+                return;
+            }
+        
+            const refactoredCode = getRefactoredCode(editor, newText, selection);
+        
             const provider = new MyProvider();
             vscode.workspace.registerTextDocumentContentProvider('refactor', provider);
-
+        
             const uri = vscode.Uri.parse(`refactor://authority/refactor.${language}`);
-
+        
             provider.updateContent(uri, refactoredCode);
-
+        
             await showDiff(editor.document.uri, uri);
             const accepetedChanges: boolean = await showQuickPick(editor, newText, filters, selection);
             await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, false, newText, accepetedChanges);
-        }
-    );
+        });
 }
 
 function getProgressMessage() {
@@ -96,9 +102,13 @@ async function fetchRefactorResponse(code: string, language: string, filters: st
     }
 
     let newText = result.response;
+    let newTextSplitted = newText.split("```");
+
     if (!filters.includes('analyseTimeComplexity') && !filters.includes('analyseSpaceComplexity')) {
-        newText = newText.split("```")[1];
-        newText = newText.split("\n").slice(1).join("\n");
+        if (newTextSplitted.length !== 1) {
+            newText = newTextSplitted[1];
+            newText = newText.split("\n").slice(1).join("\n");
+        }
     }
     else {
         newText = newText.replace("```java", '').replace("```", '');
@@ -131,8 +141,8 @@ async function showDiff(originalUri: vscode.Uri, refactorUri: vscode.Uri) {
 }
 
 async function showQuickPick(editor: vscode.TextEditor, newText: string, filters: string[], selection: vscode.Selection | null): Promise<boolean> {
-    const value = await vscode.window.showQuickPick(['Accept', 'Reject'], {
-        placeHolder: 'Do you want to accept the changes?',
+    const value = await vscode.window.showQuickPick(['Accept', 'Reject', 'Re-generate'], {
+        placeHolder: 'What do you want to do?',
     });
 
     vscode.commands.executeCommand('workbench.action.closeActiveEditor');
@@ -158,15 +168,13 @@ async function showQuickPick(editor: vscode.TextEditor, newText: string, filters
         return true;
     }
     else if (value === 'Re-generate') {
-        await regenerate(editor, newText, filters, selection);
-
-        // TODO FIX RETURN
+        return await regenerate(editor, newText, filters, selection);
     }
 
     return false;
 }
 
-export async function regenerate(editor: vscode.TextEditor, newText: string, filters: string[], selection: vscode.Selection | null) {
+async function regenerate(editor: vscode.TextEditor, newText: string, filters: string[], selection: vscode.Selection | null): Promise<boolean> {
     
     const document = await vscode.workspace.openTextDocument(editor.document.uri);
     const newDocument = editor.document;
@@ -182,12 +190,9 @@ export async function regenerate(editor: vscode.TextEditor, newText: string, fil
     } else {
         code = document.getText();
         refactoredCode = newDocument.getText();
-
-        if (refactoredCode === code) {
-            console.log("EQUAL")
-        }
-        else console.log("DIFF")
     }
+
+    const language = editor.document.uri.path.split('.').pop() || 'txt';
 
     await vscode.window.withProgress(
         {
@@ -198,7 +203,7 @@ export async function regenerate(editor: vscode.TextEditor, newText: string, fil
         async () => {
             let newText: string | null = null;
             try {
-                newText = await fetchRegenerateResponse(code, refactoredCode, filters);
+                newText = await fetchRegenerateResponse(code, language, refactoredCode, filters);
             } catch (error) {
                 vscode.window.showErrorMessage('An error occurred while fetching response.');
                 await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, true, '', false);
@@ -211,26 +216,34 @@ export async function regenerate(editor: vscode.TextEditor, newText: string, fil
                 return;
             }
 
+            return newText;
+        
+        }).then(async (newText) => {
+            if (!newText) {
+                return;
+            }
+        
             const newRefactoredCode = getRefactoredCode(editor, newText, selection);
 
             const provider = new MyProvider();
             vscode.workspace.registerTextDocumentContentProvider('regenerate', provider);
 
-            const language = editor.document.uri.path.split('.').pop();
+            const language = editor.document.uri.path.split('.').pop() || 'txt';
             const uri = vscode.Uri.parse(`regenerate://authority/regenerate.${language}`);
             provider.updateContent(uri, newRefactoredCode);
 
             await showDiff(editor.document.uri, uri);
             const accepetedChanges: boolean = await showQuickPick(editor, newText, filters, selection);
             await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, false, newText, accepetedChanges);
-        }       
-    );
+            return accepetedChanges;
+        });
+        return false;
 }
 
-async function fetchRegenerateResponse(code: string, refactoredCode: string, filters: string[]): Promise<string | null> {
+async function fetchRegenerateResponse(code: string, language: string, refactoredCode: string, filters: string[]): Promise<string | null> {
     const response = await fetch('http://localhost:3200/regenerate', {
         method: 'POST',
-        body: JSON.stringify({ code: code, refactoredCode: refactoredCode, filters: filters }),
+        body: JSON.stringify({ code: code, language: language, refactoredCode: refactoredCode, filters: filters }),
         headers: { 'Content-Type': 'application/json' },
     });
 
@@ -244,7 +257,11 @@ async function fetchRegenerateResponse(code: string, refactoredCode: string, fil
     }
 
     let newText = result.response;
-    newText = newText.split("```")[1];
-    newText = newText.split("\n").slice(1).join("\n");
+    let newTextSplitted = newText.split("```");
+
+    if (newTextSplitted.length !== 1) {
+        newText = newTextSplitted[1];
+        newText = newText.split("\n").slice(1).join("\n");
+    }
     return newText;
 }
