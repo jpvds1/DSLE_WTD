@@ -19,12 +19,23 @@ document.getElementById('saveButton').addEventListener('click', () => {
         vscode.postMessage({ command: 'save', filters: json });
     });
 
+document.getElementById('loadButton').addEventListener('click', () => {
+    // Send the load command to the VS Code extension
+    vscode.postMessage({ command: 'promptLoad' });
+});
+
 // Load the saved configuration
 window.addEventListener('message', event => {
     const message = event.data;
     if (message.command === 'load') {
         try {
             const filters = JSON.parse(message.filters);
+
+            // Clear previously checked checkboxes
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = false;  // Uncheck all checkboxes
+            });
 
             // Make sure filters are not empty and load the checkbox states
             filters.forEach(filter => {
