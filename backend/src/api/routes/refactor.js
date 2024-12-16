@@ -46,7 +46,7 @@ export default (app) => {
         }
 
         if(filters.includes('highExpensiveOperation')) {
-            prompt += `Detect and highlight expensive operations, such as nested loops or repeated API/database calls, in both the original and refactored code.\n`;
+            prompt += `Replace expensive operations for better performance, such as nested loops or repeated API/database calls. If you cant change it highlight it.\n`;
         }
 
         if (filters.includes('analyseTimeComplexity')) {
