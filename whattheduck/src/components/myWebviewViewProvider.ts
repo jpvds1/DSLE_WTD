@@ -13,7 +13,10 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
   resolveWebviewView(webviewView: vscode.WebviewView) {
     webviewView.webview.options = {
             enableScripts: true
-    };
+        };
+
+        // Set the HTML content of the webview
+        webviewView.webview.html = this.getWebviewContent(webviewView.webview);
 
     // Set the HTML content of the webview
     webviewView.webview.html = this.getWebviewContent();
@@ -77,76 +80,19 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
         } else {
             webview.postMessage({ command: 'load', filters: '[]' });  // No config, send empty array
         }
-    }
 
-    private getWebviewContent(): string {
-        return `
+    private getWebviewContent(webview: vscode.Webview): string {
+        const webviewFolder = path.join(this.extensionUri.fsPath, '/src/components/webview');
 
-            <!DOCTYPE html>
-            <html lang="en">
-            <head>
-                <style>
-                    /* Root styling */
-                    html,
-                    body {
-                        height: 100%;
-                        width: 100%;
-                        padding: 0;
-                        margin: 0;
-                        font-family: var(--vscode-font-family);
-                        color: var(--vscode-foreground);
-                        background-color: var(--vscode-sideBar-background);
-                        display: flex;
-                        flex-direction: column;
-                        align-items: center;
-                    }
+        const htmlPath = path.join(webviewFolder, 'webview.html');
 
-                    /* Main container */
-                    .container {
-                        width: 90%;
-                        max-width: 300px;
-                        display: flex;
-                        flex-direction: column;
-                        align-items: center;
-                        padding: 10px;
-                    }
+        let html = fs.readFileSync(htmlPath, 'utf-8');
 
-                    /* Checkbox container styling */
-                    .checkbox-container {
-                        width: 100%;
-                        display: flex;
-                        flex-direction: column;
-                        margin-bottom: 15px;
-                        gap: 10px;
-                    }
+        const cssUri = webview.asWebviewUri(vscode.Uri.file(path.join(webviewFolder, 'webview.css')));
+        const jsUri = webview.asWebviewUri(vscode.Uri.file(path.join(webviewFolder, 'webview.js')));
 
-                    /* Checkbox styling */
-                    input[type="checkbox"] {
-                        display: none;
-                    }
-
-                    /* Label styling */
-                    .checkbox-label {
-                        display: flex;
-                        align-items: center;
-                        padding: 6px 10px;
-                        width: 100%;
-                        font-size: 13px;
-                        background-color: var(--vscode-editor-background);
-                        border: 1px solid var(--vscode-sideBar-border);
-                        border-radius: 2px;
-                        cursor: pointer;
-                        transition: background-color 0.2s, border-color 0.2s;
-                        box-sizing: border-box;
-                    }
-
-                    /* Style for the selected state */
-                    input[type="checkbox"]:checked + .checkbox-label {
-                        background-color: rgba(0, 0, 0, 0.1);
-                        background-blend-mode: multiply;
-                        border-color: var(--vscode-button-background);
-                    }
-
+        html = html.replace('{{cssUri}}', cssUri.toString());
+        html = html.replace('{{jsUri}}', jsUri.toString());
                     /* Hover effect */
                     .checkbox-label:hover {
                         border-color: var(--vscode-editorHoverHighlight-background);
@@ -264,57 +210,6 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
                     <div class="button-container">
                         <button id="refactorButton">Refactor</button>
                     </div>
-
-                    <br>
-
-                    <div class="button-container">
-                        <button id="saveButton">Save</button>
-                    </div>
-                </div>
-
-                <script>
-                    const vscode = acquireVsCodeApi();
-
-                    document.getElementById('refactorButton').addEventListener('click', () => {
-                        // Get all checked filters
-                        const filters = Array.from(document.querySelectorAll('input[type="checkbox"]:checked'))
-                            .map(checkbox => checkbox.id);
-
-                        // Send the selected filters to the VS Code extension
-                        vscode.postMessage({ command: 'refactor', filters });
-                    });
-
-                    document.getElementById('saveButton').addEventListener('click', () => {
-                        // Save the checked filters to a json file
-                        const filters = Array.from(document.querySelectorAll('input[type="checkbox"]:checked'))
-                        .map(checkbox => checkbox.id);
-                        const json = JSON.stringify(filters);
-
-                        // Send the save command to the VS Code extension
-                            vscode.postMessage({ command: 'save', filters: json });
-                        });
-
-                    // Load the saved configuration
-                    window.addEventListener('message', event => {
-                        const message = event.data;
-                        if (message.command === 'load') {
-                            try {
-                                const filters = JSON.parse(message.filters);
-
-                                // Make sure filters are not empty and load the checkbox states
-                                filters.forEach(filter => {
-                                    const checkbox = document.getElementById(filter);
-                                    if (checkbox) {
-                                        checkbox.checked = true;
-                                    }
-                                });
-                            } catch (error) {
-                                console.error('Error parsing filters:', error);
-                            }
-                        }
-                    });
-                </script>
-            </body>
-        </html>`;
+        return html;
     }
 }
