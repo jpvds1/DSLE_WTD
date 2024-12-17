@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import prompt from './routes/prompt.js';
 import refactor from './routes/refactor.js';
+import regenerate from './routes/regenerate.js';
 import express from 'express';
 
 export function setupRoutes() {
@@ -9,6 +10,7 @@ export function setupRoutes() {
 
   prompt(router);
   refactor(router);
+  regenerate(router);
 
   return router;
 }
