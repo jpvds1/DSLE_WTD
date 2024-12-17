@@ -44,15 +44,28 @@ export default (app) => {
         if (filters.includes('replaceNestedConditionals')) {
             prompt += `Replace nested conditionals with guard clauses. Convert the nested conditional into a guard clause.\n`;
         }
+
+        if(filters.includes('highExpensiveOperation')) {
+            prompt += `Replace expensive operations for better performance, such as nested loops or repeated API/database calls. If you cant change it highlight it.\n`;
+        }
+
         if (filters.includes('analyseTimeComplexity')) {
             prompt += `Analyse the time complexity of the code, provding in a comment its Big O notation and, if it can be improved, provide a refactored version of the code, with a better time complexity and reasoning, in a comment.\n`;
         }
+      
         if (filters.includes('analyseSpaceComplexity')) {
             prompt += `Analyse the space complexity of the code, providing in a comment its Big O notation and, if it can be improved, provide a refactored version of the code, with a better space complexity and reasoning, in a comment.\n`;
         }
+      
+        if (filters.includes('analyseSecurityVulnerabilities')) {
+            prompt += `Analyse the code for security vulnerabilities, and remove any comments present and do not add any comment, just code.\n`;
+        }
+      
+        if (filters.includes('removeComments')) {
+            prompt += `Remove all comments that do not contain the keywords TODO or FIXME.\n`;
+        }
 
         prompt += `Here is the code:\n${code}`;
-
         const aiResponse = await model.process(prompt);
 
         return res.json({
