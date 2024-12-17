@@ -2,7 +2,6 @@ import * as vscode from 'vscode';
 import { MyProvider } from './provider';
 import * as db from '../components/databaseManager';
 
-
 export async function refactor(filters: string[]) {
     if (filters.length === 0) {
         vscode.window.showErrorMessage('No filters selected.');
@@ -38,39 +37,49 @@ export async function refactor(filters: string[]) {
             cancellable: false
         },
         async () => {
-            let newText: string | null = null;
+            let response: { code: string | null, explanation: string | null } | null = null;
             try {
-                newText = await fetchRefactorResponse(code, language, filters);
+                response = await fetchRefactorResponse(code, language, filters);
             } catch (error) {
                 vscode.window.showErrorMessage('An error occurred while fetching response.');
                 await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, true, '', false);
-                return;
+                return null;
             }
 
-            if (newText === null) {
+            if (!response || response.code === null) {
                 vscode.window.showErrorMessage('Failed to refactor code.');
                 await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, true, '', false);
+                return null;
+            }
+
+            return response;
+        }).then(async (response) => {
+            if (!response) {
                 return;
             }
-            return newText;
 
-        }).then(async (newText) => {
+            const { code: newText, explanation } = response;
+
+            if (explanation) {
+                await showExplanation(explanation);
+            }
+
             if (!newText) {
                 return;
             }
-        
+
             const refactoredCode = getRefactoredCode(editor, newText, selection);
-        
+
             const provider = new MyProvider();
             vscode.workspace.registerTextDocumentContentProvider('refactor', provider);
-        
+
             const uri = vscode.Uri.parse(`refactor://authority/refactor.${language}`);
-        
+
             provider.updateContent(uri, refactoredCode);
-        
+
             await showDiff(editor.document.uri, uri);
-            const accepetedChanges: boolean = await showQuickPick(editor, newText, filters, selection);
-            await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, false, newText, accepetedChanges);
+            const acceptedChanges: boolean = await showQuickPick(editor, newText, filters, selection);
+            await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, false, newText, acceptedChanges);
         });
 }
 
@@ -85,10 +94,10 @@ function getProgressMessage() {
     return progressMsgs[Math.floor(Math.random() * progressMsgs.length)];
 }
 
-async function fetchRefactorResponse(code: string, language: string, filters: string[]): Promise<string | null> {
+async function fetchRefactorResponse(code: string, language: string, filters: string[]): Promise<{ code: string | null, explanation: string | null }> {
     const response = await fetch('http://localhost:3200/refactor', {
         method: 'POST',
-        body: JSON.stringify({ code: code, language: language, filters: filters }),
+        body: JSON.stringify({ code, language, filters }),
         headers: { 'Content-Type': 'application/json' },
     });
 
@@ -98,23 +107,28 @@ async function fetchRefactorResponse(code: string, language: string, filters: st
 
     const result: any = await response.json();
     if (!result.response) {
-        return null;
+        return { code: null, explanation: null };
     }
 
     let newText = result.response;
     let newTextSplitted = newText.split("```");
 
-    if (!filters.includes('analyseTimeComplexity') && !filters.includes('analyseSpaceComplexity')) {
+    let explanation = "";
+
+    if (!filters.some(f => ['analyseTimeComplexity', 'analyseSpaceComplexity', 'highExpensiveOperations'].includes(f))) {
         if (newTextSplitted.length !== 1) {
             newText = newTextSplitted[1];
             newText = newText.split("\n").slice(1).join("\n");
         }
     }
     else {
-        newText = newText.replace("```java", '').replace("```", '');
+        if (newTextSplitted.length > 1) {
+            explanation = newTextSplitted[2].trim();  // First part before the code block contains the explanation
+            newText = newTextSplitted[1].split("\n").slice(1).join("\n"); // The actual refactored code
+        }
     }
 
-    return newText;
+    return { code: newText, explanation: explanation };
 }
 
 function getRefactoredCode(editor: vscode.TextEditor, newText: string, selection: vscode.Selection | null) {
@@ -264,4 +278,14 @@ async function fetchRegenerateResponse(code: string, language: string, refactore
         newText = newText.split("\n").slice(1).join("\n");
     }
     return newText;
+}
+
+async function showExplanation(explanation: string) {
+    // Create an output channel for the explanation
+    const explanationChannel = vscode.window.createOutputChannel('Refactor Explanation');
+    explanationChannel.clear();
+    explanationChannel.appendLine('### Refactor Explanation ###');
+    explanationChannel.appendLine('');
+    explanationChannel.appendLine(explanation);
+    explanationChannel.show(true); // Show the output channel at the bottom
 }
