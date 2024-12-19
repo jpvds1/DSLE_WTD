@@ -1,7 +1,8 @@
-import * as vscode from "vscode";
-import { MyProvider } from "./provider";
+import * as vscode from 'vscode';
+import { MyProvider } from './provider';
+import * as db from '../components/databaseManager';
+import * as settings from '../components/settings';
 import * as path from "path";
-import * as db from "../components/databaseManager";
 
 export async function refactor(filters: string[]) {
   if (
@@ -28,6 +29,14 @@ export async function refactor(filters: string[]) {
       return;
     }
 
+    const languageSettings = settings.getSettings().getLanguageSettings();
+    const language = editor.document.uri.path.split('.').pop() || '';
+
+    if (!languageSettings[language]) {
+        vscode.window.showErrorMessage('Language not supported. Please enable it in the settings, if possible.');
+        return;
+    }
+
     const document = editor.document;
     let code = "";
     let selection = null;
@@ -41,7 +50,6 @@ export async function refactor(filters: string[]) {
       selection = editor.selection;
       selected = true;
     }
-    const language = editor.document.uri.path.split(".").pop() || "";
 
     await vscode.window.withProgress(
     {
