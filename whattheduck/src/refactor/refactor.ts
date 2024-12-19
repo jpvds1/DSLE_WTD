@@ -89,6 +89,7 @@ export async function refactor(filters: string[]) {
         const accepetedChanges: boolean = await showQuickPick(
           editor,
           newText,
+          filters,
           selection
         );
 
@@ -197,7 +198,7 @@ function getProgressMessage() {
         "Loading... waddling as fast as we can!",
         "Bubbling up your results... almost there!",
         "Patience is floating! Just a few more bubbles...",
-    ]
+    ];
 
     return progressMsgs[Math.floor(Math.random() * progressMsgs.length)];
 }
