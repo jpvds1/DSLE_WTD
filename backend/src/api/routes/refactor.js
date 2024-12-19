@@ -6,7 +6,7 @@ export default (app) => {
     app.post('/refactor', async (req, res) => {
         const { code, language, filters } = req.body;
         
-        let prompt = `In the following code from a test.${language} file, perform the following tasks. Ensure that the refactoring preserves functionality and adheres to standard language conventions, namely: comment conventions, naming conventions, line length conventions and indent style conventions. Provide only the updated code, without any additional comments, explanations, or formatting. Do not remove any comments from the code unless prompted otherwise.\n`;
+        let prompt = `In the following code from a test.${language} file, perform the following tasks. Ensure that the refactoring preserves functionality and adheres to standard language conventions, namely: comment conventions, naming conventions, line length conventions and indent style conventions. Provide only the updated code, without any additional comments, formatting, or explanations, unless prompted otherwise. Do not remove any comments from the code unless prompted otherwise.\n`;
 
         if (filters.includes('renameVariables')) {
             prompt += `Rename all variables to reflect their values.\n`;
@@ -44,17 +44,14 @@ export default (app) => {
         if (filters.includes('replaceNestedConditionals')) {
             prompt += `Replace nested conditionals with guard clauses. Convert the nested conditional into a guard clause.\n`;
         }
-
-        if(filters.includes('highExpensiveOperation')) {
-            prompt += `Replace expensive operations for better performance, such as nested loops or repeated API/database calls. If you cant change it highlight it.\n`;
+        if (filters.includes('highExpensiveOperations')) {
+            prompt += `Identify and replace high-expense operations, such as nested loops, repeated API/database calls, or inefficient algorithms, with more optimized solutions. If any operation cannot be improved, highlight it and explain why. Provide a detailed explanation of the reasoning behind your changes and how they improve performance.\n`;
         }
-
         if (filters.includes('analyseTimeComplexity')) {
-            prompt += `Analyse the time complexity of the code, provding in a comment its Big O notation and, if it can be improved, provide a refactored version of the code, with a better time complexity and reasoning, in a comment.\n`;
+            prompt += `Analyse the time complexity of the code, providing Big O notation and a refactored version of it, with a better time complexity and reasoning.\n`;
         }
-      
         if (filters.includes('analyseSpaceComplexity')) {
-            prompt += `Analyse the space complexity of the code, providing in a comment its Big O notation and, if it can be improved, provide a refactored version of the code, with a better space complexity and reasoning, in a comment.\n`;
+            prompt += `Analyse the space complexity of the code, providing Big O notation and a refactored version of it, with a better space complexity and reasoning.\n`;
         }
       
         if (filters.includes('analyseSecurityVulnerabilities')) {
