@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <link rel="stylesheet" href="{{cssUri}}">
+  <head>
+    <link rel="stylesheet" href="{{cssUri}}" />
     <script src="{{jsUri}}" defer></script>
-</head>
-<body>
+  </head>
+  <body>
     <div class="container">
         <div class="checkbox-container">
             <input type="checkbox" id="renameVariables" />
@@ -81,6 +81,26 @@
             <label for="removeComments" class="checkbox-label">
                 Remove Comments
             </label>
+          
+           <input type="checkbox" id="analyseSecurityVulnerabilities" />
+           <label for="analyseSecurityVulnerabilities" class="checkbox-label">
+                Analyse Security Vulnerabilities
+           </label>
+
+            <input type="checkbox" id="highExpensiveOperations" />
+            <label for="highExpensiveOperations" class="checkbox-label">
+                High Expensive Operations
+            </label>
+
+            <input type="checkbox" id="customInput" />
+            <label for="customInput" class="checkbox-label">
+                 Write Custom Input
+            </label>
+
+            <input type="checkbox" id="refactorMultipleFiles" />
+            <label for="refactorMultipleFiles" class="checkbox-label">
+                 Refactor All Open Files
+            </label>
         </div>
 
         <div class="button-container">
@@ -99,5 +119,5 @@
             <button id="loadButton">Load Config</button>
         </div>
     </div>
-</body>
+  </body>
 </html>
