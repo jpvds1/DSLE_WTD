@@ -4,7 +4,7 @@ import * as fs from 'fs';
 
 export class mySettings {
     private readonly extensionUri: vscode.Uri;
-    private languages = ['javascript', 'typescript', 'python', 'java', 'c', 'c++', 'c#', 'rust'];
+    private languages = ['flutter', 'java', 'python', 'c++'];
 
     // Variable to hold the current language settings
     private languageSettings: { [key: string]: boolean } = {};
@@ -22,6 +22,10 @@ export class mySettings {
         this.languages.forEach((language) => {
             this.languageSettings[language] = true;
         });
+    }
+
+    public getLanguageSettings() {
+        return this.languageSettings;
     }
 
     // Function to save the settings
@@ -130,3 +134,19 @@ export class mySettings {
         return htmlContent;
     }
 } 
+
+// Database manager instance shared across the extension
+export let settings: mySettings | undefined = undefined;
+
+// Initialize the database manager
+export async function setup(context: vscode.ExtensionContext): Promise<void> {
+    settings = new mySettings(context);
+}
+
+// database getter
+export function getSettings(): mySettings {
+  if (!settings) {
+    throw new Error('Settings not initialized');
+  }
+  return settings;
+}

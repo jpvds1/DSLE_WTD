@@ -5,7 +5,7 @@ import * as vscode from 'vscode';
 import * as Refactor from './refactor/refactor';
 import { TreeItem } from 'vscode';
 import { MyWebviewViewProvider } from './components/myWebviewViewProvider';
-import { mySettings } from './components/settings';
+import * as settings from './components/settings';
 import * as db from './components/databaseManager';
 
 
@@ -15,6 +15,8 @@ export function activate(context: vscode.ExtensionContext) {
 	// Initialize the database manager
 	db.setup(context);
 	db.getDatabaseManager().initialize();
+
+	settings.setup(context);
 
 	// Use the console to output diagnostic information (console.log) and errors (console.error)
 	// This line of code will only be executed once when your extension is activated
@@ -31,9 +33,8 @@ export function activate(context: vscode.ExtensionContext) {
 
 	context.subscriptions.push(disposable);
 
-	const settings = new mySettings(context);
 	const settingsCommand = vscode.commands.registerCommand('whattheduck.settings', () => {
-		settings.createSettingsWebview();
+		settings.getSettings().createSettingsWebview();
 	});
 	context.subscriptions.push(settingsCommand);
 

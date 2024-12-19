@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { MyProvider } from './provider';
 import * as db from '../components/databaseManager';
+import * as settings from '../components/settings';
 
 
 export async function refactor(filters: string[]) {
@@ -15,6 +16,11 @@ export async function refactor(filters: string[]) {
         vscode.window.showErrorMessage('No active editor found.');
         return;
     }
+
+    const languageSettings = settings.getSettings().getLanguageSettings();
+    console.log("\n_________\n");
+    console.log(languageSettings);
+    console.log("\n_________\n");
 
     const document = editor.document;
     let code = "";
