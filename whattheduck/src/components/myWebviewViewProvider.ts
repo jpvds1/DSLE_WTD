@@ -20,66 +20,98 @@ export class MyWebviewViewProvider implements vscode.WebviewViewProvider {
 
 
         // Initially load the config when the webview is created
-        this.loadConfig(webviewView.webview);
+        this.loadConfig(webviewView.webview, 'default');
 
         // Trigger the loadConfig function only when the webview becomes visible again
         webviewView.onDidChangeVisibility(() => {
             if (webviewView.visible) {
-                this.loadConfig(webviewView.webview);  // No need to reload the content every time, only when visible
+                this.loadConfig(webviewView.webview, 'default');  // No need to reload the content every time, only when visible
             }
         });
 
         // Listen for messages from the webview
-        webviewView.webview.onDidReceiveMessage((message) => {
+        webviewView.webview.onDidReceiveMessage(async (message) => {
             switch (message.command) {
                 case 'refactor':
                     // Call renameAllVariables and pass the filters from the webview
                     vscode.commands.executeCommand('whattheduck.refactor', message.filters);
                     break;
                 case 'save':
-                    this.saveConfig(message.filters);
-                    break;                    
+                    const configName = await vscode.window.showInputBox({
+                        prompt: 'Enter a name for this configuration',
+                        placeHolder: 'Configuration name',
+                        validateInput: (value) => value.trim() ? null : 'Configuration name cannot be empty',
+                    });
+                    if(configName){
+                        this.saveConfig(configName, message.filters);
+                    } else {
+                        vscode.window.showWarningMessage('Configuration save cancelled. No name provided.');
+                    }
+                    break;       
+                case 'promptLoad':
+                    const configPath = path.join(this.context.globalStorageUri.fsPath, 'configs.json');
+                    if (fs.existsSync(configPath)) {
+                        const allConfigs = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+
+                        // Let the user pick a configuration
+                        const selectedConfig = await vscode.window.showQuickPick(
+                            Object.keys(allConfigs), // Get the keys (config names) to show in the picker
+                            { placeHolder: 'Select a configuration to load' }
+                        );
+
+                        if (selectedConfig) {
+                            // Send the selected config to the webview
+                            this.loadConfig(webviewView.webview, selectedConfig);
+                            vscode.window.showInformationMessage(`Loaded configuration "${selectedConfig}".`);
+                        } else {
+                            vscode.window.showWarningMessage('No configuration selected.');
+                        }
+                    } else {
+                        vscode.window.showWarningMessage('No configuration file found. Save a configuration first!');
+                    }
+                    break;
+
+               
             }
         });
     }
 
-    private saveConfig(filters: string) {    
-        // Get the path of the globalStorageUri
-        const globalStorageDir = this.context.globalStorageUri.fsPath;
+    private saveConfig(configName: string, filters: string[]) {
+        const configPath = path.join(this.context.globalStorageUri.fsPath, 'configs.json');
+        let configs: Record<string, string[]> = {};
     
-        // Create the 'config' folder inside the globalStorage directory
-        const configDir = path.join(globalStorageDir, 'config');
-        
-        // Check if the 'config' folder exists, if not, create it
-        if (!fs.existsSync(configDir)) {
-            fs.mkdirSync(configDir, { recursive: true });
-        }
-    
-        // Define the full path for the filter config file
-        const configPath = path.join(configDir, 'filter-config.json');
-    
-        // Write the filters to the JSON file inside the 'config' folder
-        fs.writeFileSync(configPath, filters, 'utf8');
-        
-        const filtersArray = JSON.parse(filters);
-        vscode.window.showInformationMessage(`Configuration saved successfully! Filters: ${filtersArray.join(', ')}`);
-    }
-
-    private loadConfig(webview: vscode.Webview) {
-        const configPath = path.join(this.context.globalStorageUri.fsPath, 'config', 'filter-config.json');
+        // If the file exists, read existing configurations
         if (fs.existsSync(configPath)) {
-            try {
-                const filters = fs.readFileSync(configPath, 'utf8');
-                webview.postMessage({ command: 'load', filters });
-            } catch (error) {
-                console.error('Failed to read or parse the config file:', error);
-                webview.postMessage({ command: 'load', filters: '[]' });  // Send empty array as fallback
-            }
-        } else {
-            webview.postMessage({ command: 'load', filters: '[]' });  // No config, send empty array
+            const fileContents = fs.readFileSync(configPath, 'utf8');
+            configs = JSON.parse(fileContents);
         }
+    
+        // Save or update the named configuration
+        configs[configName] = filters;
+    
+        // Write the updated configurations back to the file
+        fs.writeFileSync(configPath, JSON.stringify(configs, null, 4), 'utf8');
+    
+        vscode.window.showInformationMessage(`Configuration "${configName}" saved successfully!`);
     }
 
+    private loadConfig(webview: vscode.Webview, configName: string) {
+        const configPath = path.join(this.context.globalStorageUri.fsPath, 'configs.json');
+        if (fs.existsSync(configPath)) {
+            const fileContents = fs.readFileSync(configPath, 'utf8');
+            const configs: Record<string, string[]> = JSON.parse(fileContents);
+    
+            // Check if the named configuration exists
+            if (configs[configName]) {
+                const filters = configs[configName];
+                webview.postMessage({ command: 'load', filters });
+            } else if(configName === 'default') {
+                webview.postMessage({ command: 'load', filters: [] });
+            } else {
+                vscode.window.showErrorMessage(`Configuration "${configName}" not found.`);
+            }
+        }
+    }
 
     private getWebviewContent(webview: vscode.Webview): string {
         const webviewFolder = path.join(this.extensionUri.fsPath, '/src/components/webview');
