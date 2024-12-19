@@ -4,7 +4,7 @@ const model = new GeminiModel();
 
 export default (app) => {
     app.post('/refactor', async (req, res) => {
-        const { code, language, filters } = req.body;
+        const { code, language, filters, customInput } = req.body;
         
         let prompt = `In the following code from a test.${language} file, perform the following tasks. Ensure that the refactoring preserves functionality and adheres to standard language conventions, namely: comment conventions, naming conventions, line length conventions and indent style conventions. Provide only the updated code, without any additional comments, formatting, or explanations, unless prompted otherwise. Do not remove any comments from the code unless prompted otherwise.\n`;
 
@@ -60,6 +60,10 @@ export default (app) => {
       
         if (filters.includes('removeComments')) {
             prompt += `Remove all comments that do not contain the keywords TODO or FIXME.\n`;
+        }
+
+        if (customInput) {
+            prompt += `${customInput}\n`;
         }
 
         prompt += `Here is the code:\n${code}`;

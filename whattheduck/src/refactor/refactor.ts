@@ -12,6 +12,14 @@ export async function refactor(filters: string[]) {
     return;
   }
 
+
+  let customInput: string | undefined = undefined;
+  if (filters.includes('customInput')) {
+      customInput = await vscode.window.showInputBox({
+          placeHolder: 'Enter your custom input',
+      });
+  }
+
   if (!filters.includes("refactorMultipleFiles")) {
     const editor = vscode.window.activeTextEditor;
 
@@ -44,7 +52,7 @@ export async function refactor(filters: string[]) {
     async () => {
       let response: { code: string | null, explanation: string | null } | null = null;
       try {
-          response = await fetchRefactorResponse(code, language, filters);
+          response = await fetchRefactorResponse(code, language, filters, customInput);
       } catch (error) {
           vscode.window.showErrorMessage('An error occurred while fetching response.');
           await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, true, '', false);
@@ -83,7 +91,7 @@ export async function refactor(filters: string[]) {
       provider.updateContent(uri, refactoredCode);
 
       await showDiff(editor.document.uri, uri);
-      const acceptedChanges: boolean = await showQuickPick(editor, newText, filters, selection);
+      const acceptedChanges: boolean = await showQuickPick(editor, newText, filters, selection, customInput);
       await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, false, newText, acceptedChanges);
     });
   } else {
@@ -116,7 +124,7 @@ export async function refactor(filters: string[]) {
           const language2 = editor.document.uri.path.split(".").pop() || "";
           let response: { code: string | null, explanation: string | null } | null = null;
           try {
-            response = await fetchRefactorResponse(code, language2, filters);
+            response = await fetchRefactorResponse(code, language2, filters, customInput);
           } catch (error) {
             vscode.window.showErrorMessage(
               "An error occurred while fetching response."
@@ -257,10 +265,10 @@ async function showMultipleDiffs(
 }
 
 
-async function fetchRefactorResponse(code: string, language: string, filters: string[]): Promise<{ code: string | null, explanation: string | null }> {
+async function fetchRefactorResponse(code: string, language: string, filters: string[], customInput: string | undefined): Promise<{ code: string | null, explanation: string | null }> {
   const response = await fetch('http://localhost:3200/refactor', {
       method: 'POST',
-      body: JSON.stringify({ code, language, filters }),
+      body: JSON.stringify({ code, language, filters, customInput }),
       headers: { 'Content-Type': 'application/json' },
   });
 
@@ -321,7 +329,7 @@ async function showDiff(originalUri: vscode.Uri, refactorUri: vscode.Uri) {
   );
 }
 
-async function showQuickPick(editor: vscode.TextEditor, newText: string, filters: string[], selection: vscode.Selection | null): Promise<boolean> {
+async function showQuickPick(editor: vscode.TextEditor, newText: string, filters: string[], selection: vscode.Selection | null, customInput: string | undefined = undefined): Promise<boolean> {
     const value = await vscode.window.showQuickPick(['Accept', 'Reject', 'Re-generate'], {
         placeHolder: 'What do you want to do?',
     });
@@ -353,13 +361,13 @@ async function showQuickPick(editor: vscode.TextEditor, newText: string, filters
         return true;
     }
     else if (value === 'Re-generate') {
-        return await regenerate(editor, newText, filters, selection);
+        return await regenerate(editor, newText, filters, selection, customInput);
     }
 
     return false;
 }
 
-async function regenerate(editor: vscode.TextEditor, newText: string, filters: string[], selection: vscode.Selection | null): Promise<boolean> {
+async function regenerate(editor: vscode.TextEditor, newText: string, filters: string[], selection: vscode.Selection | null, customInput: string | undefined = undefined): Promise<boolean> {
     
     const document = await vscode.workspace.openTextDocument(editor.document.uri);
     const newDocument = editor.document;
@@ -388,7 +396,7 @@ async function regenerate(editor: vscode.TextEditor, newText: string, filters: s
         async () => {
             let newText: string | null = null;
             try {
-                newText = await fetchRegenerateResponse(code, language, refactoredCode, filters);
+                newText = await fetchRegenerateResponse(code, language, refactoredCode, filters, customInput);
             } catch (error) {
                 vscode.window.showErrorMessage('An error occurred while fetching response.');
                 await db.getDatabaseManager().insertRecord(code, filters.join(', '), selected, true, '', false);
@@ -425,10 +433,10 @@ async function regenerate(editor: vscode.TextEditor, newText: string, filters: s
         return false;
 }
 
-async function fetchRegenerateResponse(code: string, language: string, refactoredCode: string, filters: string[]): Promise<string | null> {
+async function fetchRegenerateResponse(code: string, language: string, refactoredCode: string, filters: string[], customInput: string | undefined = undefined): Promise<string | null> {
     const response = await fetch('http://localhost:3200/regenerate', {
         method: 'POST',
-        body: JSON.stringify({ code: code, language: language, refactoredCode: refactoredCode, filters: filters }),
+        body: JSON.stringify({ code: code, language: language, refactoredCode: refactoredCode, filters: filters, customInput: customInput }),
         headers: { 'Content-Type': 'application/json' },
     });
 
