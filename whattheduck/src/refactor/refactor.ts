@@ -18,9 +18,12 @@ export async function refactor(filters: string[]) {
     }
 
     const languageSettings = settings.getSettings().getLanguageSettings();
-    console.log("\n_________\n");
-    console.log(languageSettings);
-    console.log("\n_________\n");
+    const language = editor.document.uri.path.split('.').pop() || '';
+
+    if (!languageSettings[language]) {
+        vscode.window.showErrorMessage('Language not supported. Please enable it in the settings, if possible.');
+        return;
+    }
 
     const document = editor.document;
     let code = "";
@@ -35,7 +38,6 @@ export async function refactor(filters: string[]) {
         selection = editor.selection;
         selected = true;
     }
-    const language = editor.document.uri.path.split('.').pop() || 'txt';
 
     await vscode.window.withProgress(
         {

@@ -5,6 +5,12 @@ import * as fs from 'fs';
 export class mySettings {
     private readonly extensionUri: vscode.Uri;
     private languages = ['flutter', 'java', 'python', 'c++'];
+    private languageExtensions = {
+        'flutter': 'dart',
+        'java': 'java',
+        'python': 'py',
+        'c++': 'cpp'
+    };
 
     // Variable to hold the current language settings
     private languageSettings: { [key: string]: boolean } = {};
@@ -25,7 +31,14 @@ export class mySettings {
     }
 
     public getLanguageSettings() {
-        return this.languageSettings;
+        const updatedSettings: { [key: string]: boolean } = {};
+        for (const language of this.languages) {
+            const extension = this.languageExtensions[language as keyof typeof this.languageExtensions];
+            if (extension) {
+                updatedSettings[extension] = this.languageSettings[language] ?? false;
+            }
+        }
+        return updatedSettings;
     }
 
     // Function to save the settings
